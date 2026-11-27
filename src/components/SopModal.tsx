@@ -100,7 +100,7 @@ export const SopContent: React.FC = () => {
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Periode Oktober 2026:</strong> Hambali bertindak sebagai <em>Leader pengawas sekaligus Buffer Cadangan</em> (4 Staff Inti: Dina, Jihan, Wawan, Windi).</li>
-            <li><strong>Mulai November 2026 &amp; Seterusnya:</strong> Tim packing bertambah menjadi <strong>7 Staff Inti</strong> (Bagir, Dina, Dodi, Hambali, Wawan, Windi, Wirid). Hambali tetap menjabat sebagai <strong>Team Leader</strong> sekaligus masuk sebagai <strong>Staff Inti reguler</strong> (bukan lagi cadangan/backup).</li>
+            <li><strong>Mulai November 2026 &amp; Seterusnya:</strong> Tim packing terdiri dari <strong>7 Staff Inti</strong> (Bagir, Dina, Dodi, Hambali, Wawan, Windi, Wirid) dan <strong>5 Staff Backup</strong> (Fariz, Lola, Mitha, Suwandi, Vina). Hambali tetap menjabat sebagai <strong>Team Leader</strong> sekaligus masuk sebagai <strong>Staff Inti reguler</strong>, sementara tim backup siap membantu saat lonjakan paket atau ada staff inti yang off.</li>
           </ul>
           <p>
             <strong>3. Pemicu Turun Lapangan / Penyesuaian Beban:</strong> Apabila terjadi kondisi berikut (khususnya saat mode backup atau lonjakan):

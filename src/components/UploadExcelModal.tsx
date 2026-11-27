@@ -116,8 +116,13 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
     if (clean.includes('bagir')) return 'bagir';
     if (clean.includes('dina')) return 'dina';
     if (clean.includes('dodi')) return 'dodi';
+    if (clean.includes('fariz')) return 'fariz';
     if (clean.includes('hambali')) return 'hambali';
     if (clean.includes('jihan')) return 'jihan';
+    if (clean.includes('lola')) return 'lola';
+    if (clean.includes('mitha') || clean.includes('mita')) return 'mitha';
+    if (clean.includes('suwandi')) return 'suwandi';
+    if (clean.includes('vina')) return 'vina';
     if (clean.includes('wawan')) return 'wawan';
     if (clean.includes('windi')) return 'windi';
     if (clean.includes('wirid')) return 'wirid';

@@ -503,11 +503,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div>
               <h3 className="text-sm font-semibold text-zinc-900 flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-emerald-800" />
-                {isNovOrLater ? 'Kinerja Tim Packing (7 Staff Inti)' : 'Kinerja Tim & Leader Backup'}
+                {isNovOrLater ? 'Kinerja Tim Packing (7 Inti + 5 Backup)' : 'Kinerja Tim & Leader Backup'}
               </h3>
               <p className="text-xs text-zinc-500 mt-0.5">
                 {isNovOrLater
-                  ? '7 staff inti seimbang (~14.3% per anggota) • Hambali sebagai Team Leader & Staff Inti'
+                  ? '7 staff inti reguler (termasuk Hambali Team Leader) • 5 staff backup (Fariz, Lola, Mitha, Suwandi, Vina)'
                   : '4 staff inti seimbang (~22-23%) • Hambali aktif sebagai Team Leader cadangan'}
               </p>
             </div>
@@ -546,13 +546,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       <div>
                         <div className="font-semibold text-zinc-900 flex items-center gap-1.5">
                           {s.name}
-                          {isBackup ? (
+                          {isBackup && isTeamLeader ? (
                             <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-medium">
                               Leader / Cadangan
                             </span>
                           ) : isTeamLeader ? (
                             <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-medium">
                               Team Leader • Staff Inti
+                            </span>
+                          ) : isBackup ? (
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-medium">
+                              Staff Backup
                             </span>
                           ) : (
                             <span className="text-[10px] px-1.5 py-0.2 rounded bg-zinc-200/70 text-zinc-700 font-normal">

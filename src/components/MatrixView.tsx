@@ -11,6 +11,7 @@ export interface MatrixRowItem {
   name: string;
   daily: number[];
   total: number;
+  isLeadBackup?: boolean;
 }
 
 export interface MatrixViewProps {
@@ -150,12 +151,13 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
             <tbody className="divide-y divide-zinc-200">
               {rows.map((row, index) => {
                 const isHambali = row.id === 'hambali';
+                const isStaffBackup = Boolean(row.isLeadBackup) && !isHambali;
 
                 return (
                   <tr 
                     key={row.id} 
                     className={`hover:bg-zinc-50 transition-colors ${
-                      isHambali ? 'bg-amber-50/40' : index % 2 === 0 ? 'bg-white' : 'bg-zinc-50/40'
+                      isHambali ? 'bg-amber-50/40' : isStaffBackup ? 'bg-amber-50/20' : index % 2 === 0 ? 'bg-white' : 'bg-zinc-50/40'
                     }`}
                   >
                     {/* Sticky No */}
@@ -166,13 +168,18 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
                     {/* Sticky Name */}
                     <td className="py-2 px-3 border border-zinc-200 font-semibold text-zinc-900 sticky left-10 bg-inherit z-10 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
-                        {isHambali && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" title="Leader Backup" />
+                        {(isHambali || isStaffBackup) && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" title={isHambali ? 'Team Leader' : 'Staff Backup'} />
                         )}
                         <span>{row.name}</span>
                         {isHambali && (
                           <span className="text-[9px] px-1 py-0.2 rounded bg-amber-200 text-amber-900 font-normal">
                             Leader
+                          </span>
+                        )}
+                        {isStaffBackup && (
+                          <span className="text-[9px] px-1 py-0.2 rounded bg-amber-100 text-amber-800 font-normal">
+                            Backup
                           </span>
                         )}
                       </div>
@@ -250,7 +257,7 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-xs border border-amber-300 bg-amber-50"></span>
-          <span>{isNov2026OrLater(period) ? 'Hambali (Team Leader)' : 'Hambali (Team Leader / Cadangan)'}</span>
+          <span>{isNov2026OrLater(period) ? 'Hambali (Team Leader) & Tim Backup (Fariz, Lola, Mitha, Suwandi, Vina)' : 'Hambali (Team Leader / Cadangan)'}</span>
         </span>
       </div>
 

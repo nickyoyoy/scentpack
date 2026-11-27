@@ -54,14 +54,19 @@ export interface StaffViewProps {
 type StaffChartMode = 'area' | 'bar' | 'compare';
 
 const STAFF_COLORS: Record<string, string> = {
-  bagir: '#0d9488',  // Teal
-  dina: '#047857',   // Emerald
-  dodi: '#2563eb',   // Blue
-  hambali: '#d97706',// Amber
-  jihan: '#0284c7',  // Sky Blue
-  wawan: '#7c3aed',  // Violet
-  windi: '#db2777',  // Pink
-  wirid: '#4f46e5',  // Indigo
+  bagir: '#0d9488',   // Teal
+  dina: '#047857',    // Emerald
+  dodi: '#2563eb',    // Blue
+  hambali: '#d97706', // Amber
+  jihan: '#0284c7',   // Sky Blue
+  wawan: '#7c3aed',   // Violet
+  windi: '#db2777',   // Pink
+  wirid: '#4f46e5',   // Indigo
+  fariz: '#ea580c',   // Orange
+  lola: '#e11d48',    // Rose
+  mitha: '#0891b2',   // Cyan
+  suwandi: '#65a30d', // Lime
+  vina: '#9333ea',    // Purple
 };
 
 export const StaffView: React.FC<StaffViewProps> = ({ 
@@ -89,7 +94,9 @@ export const StaffView: React.FC<StaffViewProps> = ({
 
   const activeTotalRef = includeLeader ? totalStaffVolume : totalCoreStaffVolume;
   const sortedStaff = [...displayedStaff].sort((a, b) => b.total - a.total);
-  const leaderStaff = staffData.find(s => s.isLeadBackup);
+  const leaderStaff = !isNovOrLater ? staffData.find(s => s.isLeadBackup) : undefined;
+  const backupStaffCount = staffData.filter(s => s.isLeadBackup).length;
+  const coreStaffCount = staffData.length - backupStaffCount;
 
   // Selected staff object
   const activeStaff = staffData.find(s => s.id === selectedStaffId) || sortedStaff[0];
@@ -152,7 +159,11 @@ export const StaffView: React.FC<StaffViewProps> = ({
                     <span className="flex items-center gap-1.5 text-zinc-300">
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
                       <span className={isSelected ? 'font-bold text-white' : ''}>{s.name}</span>
-                      {s.isLeadBackup && <span className="text-[9px] text-amber-400 font-mono">(Leader)</span>}
+                      {s.isLeadBackup && (
+                        <span className="text-[9px] text-amber-400 font-mono">
+                          ({s.id === 'hambali' ? 'Leader' : 'Backup'})
+                        </span>
+                      )}
                     </span>
                     <span className="font-mono font-semibold">
                       {val === 0 ? <span className="text-zinc-500 font-normal">Off (0)</span> : `${val} pkt`}
@@ -226,7 +237,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
           </p>
         </div>
 
-        {/* Leader Toggle Switch (Only shown in backup mode <= Oct 2026) or Active Team Badge (>= Nov 2026) */}
+        {/* Backup Toggle Switch */}
         {!isNovOrLater && leaderStaff ? (
           <div className="flex items-center gap-2.5 bg-zinc-100 p-1.5 rounded-lg border border-zinc-200 text-xs">
             <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500" />
@@ -242,9 +253,18 @@ export const StaffView: React.FC<StaffViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 bg-emerald-50 text-emerald-900 px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-medium">
-            <Users className="w-3.5 h-3.5 text-emerald-700" />
-            <span>{staffData.length} Staff Inti Aktif (Termasuk Team Leader)</span>
+          <div className="flex items-center gap-2.5 bg-zinc-100 p-1.5 rounded-lg border border-zinc-200 text-xs">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500" />
+            <span className="text-zinc-700 font-medium">Sertakan Staff Backup:</span>
+            <button
+              onClick={() => setIncludeLeader(!includeLeader)}
+              className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${includeLeader
+                  ? 'bg-emerald-800 text-white shadow-2xs'
+                  : 'bg-white text-zinc-700 border border-zinc-300'
+                }`}
+            >
+              {includeLeader ? `Aktif (${staffData.length} Orang)` : `Hanya ${coreStaffCount} Staff Inti`}
+            </button>
           </div>
         )}
       </div>
@@ -295,10 +315,10 @@ export const StaffView: React.FC<StaffViewProps> = ({
           <ShieldCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div className="font-semibold text-amber-950 flex items-center gap-2">
-              Struktur Tim {mInfo.name} {period.year}: Team Leader (Hambali) Aktif sebagai Staff Inti
+              Struktur Tim {mInfo.name} {period.year}: 7 Staff Inti (Termasuk Team Leader) + 5 Staff Backup
             </div>
             <p className="text-amber-800 leading-relaxed">
-              Mulai November 2026, tim packing terdiri dari <strong>7 Staff Inti</strong> (Bagir, Dina, Dodi, Hambali, Wawan, Windi, Wirid). <strong>Hambali</strong> tetap berperan sebagai <strong>Team Leader</strong> sekaligus ikut dalam pembagian beban kerja packing rutin harian (bukan lagi cadangan/backup).
+              Mulai November 2026, tim packing terdiri dari <strong>7 Staff Inti</strong> (Bagir, Dina, Dodi, Hambali, Wawan, Windi, Wirid) dan <strong>5 Staff Backup</strong> (Fariz, Lola, Mitha, Suwandi, Vina). <strong>Hambali</strong> tetap berperan sebagai <strong>Team Leader</strong> sekaligus masuk dalam pembagian kerja rutin harian, sementara tim backup membantu saat lonjakan paket atau ada staff inti yang off.
             </p>
           </div>
         </div>
@@ -316,7 +336,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
       </div>
 
       {/* Staff Summary Cards */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 ${sortedStaff.length <= 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4 xl:grid-cols-7'}`}>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 ${sortedStaff.length <= 5 ? 'lg:grid-cols-5' : sortedStaff.length <= 7 ? 'lg:grid-cols-4 xl:grid-cols-7' : 'lg:grid-cols-4 xl:grid-cols-6'}`}>
         {sortedStaff.map((staff, rank) => {
           const share = activeTotalRef > 0 ? ((staff.total / activeTotalRef) * 100).toFixed(1) : '0.0';
           const isBackup = staff.isLeadBackup;
@@ -355,9 +375,9 @@ export const StaffView: React.FC<StaffViewProps> = ({
                         </span>
                       )}
                     </h3>
-                    <span className={`text-[9px] font-medium px-1 rounded inline-block ${isTeamLeader ? 'bg-amber-200/70 text-amber-900' : 'bg-zinc-100 text-zinc-600'
+                    <span className={`text-[9px] font-medium px-1 rounded inline-block ${isTeamLeader ? 'bg-amber-200/70 text-amber-900' : isBackup ? 'bg-amber-100 text-amber-800' : 'bg-zinc-100 text-zinc-600'
                       }`}>
-                      {isBackup ? 'Leader/Backup' : isTeamLeader ? 'Team Leader' : 'Staff Inti'}
+                      {isBackup && isTeamLeader ? 'Leader/Backup' : isTeamLeader ? 'Team Leader' : isBackup ? 'Staff Backup' : 'Staff Inti'}
                     </span>
                   </div>
                 </div>
@@ -646,7 +666,11 @@ export const StaffView: React.FC<StaffViewProps> = ({
                   >
                     <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
                     <span>{s.name}</span>
-                    {s.isLeadBackup && <span className="text-[10px] text-amber-600 font-normal">(Leader)</span>}
+                    {s.isLeadBackup && (
+                      <span className="text-[10px] text-amber-600 font-normal">
+                        ({s.id === 'hambali' ? 'Leader' : 'Backup'})
+                      </span>
+                    )}
                   </button>
                 );
               })}

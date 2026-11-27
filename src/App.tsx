@@ -416,7 +416,7 @@ export const App: React.FC = () => {
 
   // 9. Leader Stats (Hambali)
   const leaderStats = useMemo(() => {
-    const lead = staffData.find(s => s.id === 'hambali' || s.isLeadBackup) || { daysActive: 0, total: 0 };
+    const lead = staffData.find(s => s.id === 'hambali') || staffData.find(s => s.isLeadBackup) || { daysActive: 0, total: 0 };
     return { daysActive: lead.daysActive, total: lead.total };
   }, [staffData]);
 

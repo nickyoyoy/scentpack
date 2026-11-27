@@ -177,19 +177,23 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
                   <div 
                     key={s.id} 
                     className={`flex items-center justify-between gap-3 text-xs p-2 rounded-lg border ${
-                      isLeader ? 'bg-amber-50/50 border-amber-200' : 'bg-zinc-50/50 border-zinc-200'
+                      isLeader || s.isLeadBackup ? 'bg-amber-50/50 border-amber-200' : 'bg-zinc-50/50 border-zinc-200'
                     }`}
                   >
                     <div>
                       <div className="font-semibold text-zinc-900 flex items-center gap-1.5">
                         {s.name}
-                        {s.isLeadBackup ? (
+                        {s.isLeadBackup && isLeader ? (
                           <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-200 text-amber-900">
                             Leader / Backup
                           </span>
                         ) : isLeader ? (
                           <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-200 text-amber-900">
                             Team Leader
+                          </span>
+                        ) : s.isLeadBackup ? (
+                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">
+                            Backup
                           </span>
                         ) : null}
                       </div>

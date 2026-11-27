@@ -32,7 +32,7 @@ export const STAFF_LIST_OCT_2026: StaffMeta[] = [
   { id: 'windi', name: 'Windi', role: 'Staff Fulfillment', isLeadBackup: false, avatar: 'WD' },
 ];
 
-// Tim Staff Mulai November 2026 & Seterusnya (7 Staff Inti, Hambali Team Leader sekaligus Staff Inti)
+// Tim Staff Mulai November 2026 & Seterusnya (7 Staff Inti + 5 Staff Backup)
 export const STAFF_LIST_NOV_2026: StaffMeta[] = [
   { id: 'bagir', name: 'Bagir', role: 'Staff Fulfillment', isLeadBackup: false, avatar: 'BG' },
   { id: 'dina', name: 'Dina', role: 'Staff Fulfillment', isLeadBackup: false, avatar: 'DN' },
@@ -41,6 +41,11 @@ export const STAFF_LIST_NOV_2026: StaffMeta[] = [
   { id: 'wawan', name: 'Wawan', role: 'Staff Fulfillment', isLeadBackup: false, avatar: 'WW' },
   { id: 'windi', name: 'Windi', role: 'Staff Fulfillment', isLeadBackup: false, avatar: 'WD' },
   { id: 'wirid', name: 'Wirid', role: 'Staff Fulfillment', isLeadBackup: false, avatar: 'WR' },
+  { id: 'fariz', name: 'Fariz', role: 'Staff Backup', isLeadBackup: true, avatar: 'FZ' },
+  { id: 'lola', name: 'Lola', role: 'Staff Backup', isLeadBackup: true, avatar: 'LL' },
+  { id: 'mitha', name: 'Mitha', role: 'Staff Backup', isLeadBackup: true, avatar: 'MT' },
+  { id: 'suwandi', name: 'Suwandi', role: 'Staff Backup', isLeadBackup: true, avatar: 'SW' },
+  { id: 'vina', name: 'Vina', role: 'Staff Backup', isLeadBackup: true, avatar: 'VN' },
 ];
 
 export const STAFF_LIST: StaffMeta[] = STAFF_LIST_OCT_2026;
