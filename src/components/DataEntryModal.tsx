@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   Save, 
@@ -8,7 +8,7 @@ import {
   Truck, 
   Users 
 } from 'lucide-react';
-import { CourierMeta, StaffMeta, MonthPeriod, getMonthInfo } from '../types/fulfillment';
+import { CourierMeta, StaffMeta, MonthPeriod, getMonthInfo, DailyRecord } from '../types/fulfillment';
 
 export interface DataEntryPayload {
   day: number;
@@ -26,6 +26,8 @@ export interface DataEntryModalProps {
   currentPeriod: MonthPeriod;
   daysInMonth: number;
   initialDay?: number;
+  existingExpedition?: DailyRecord;
+  existingStaff?: DailyRecord;
 }
 
 export const DataEntryModal: React.FC<DataEntryModalProps> = ({ 
@@ -36,7 +38,9 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
   staffList, 
   currentPeriod,
   daysInMonth,
-  initialDay = 1 
+  initialDay = 1,
+  existingExpedition,
+  existingStaff
 }) => {
   if (!isOpen) return null;
 
@@ -44,13 +48,37 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
   const [selectedDay, setSelectedDay] = useState<number>(initialDay);
   
   // State for couriers & staff inputs for selected day
-  const [courierInputs, setCourierInputs] = useState<Record<string, number>>(
-    couriersList.reduce((acc, c) => ({ ...acc, [c.id]: 0 }), {})
-  );
+  const [courierInputs, setCourierInputs] = useState<Record<string, number>>(() => {
+    const dayIdx = selectedDay - 1;
+    return couriersList.reduce((acc, c) => ({
+      ...acc,
+      [c.id]: (existingExpedition && existingExpedition[c.id] && existingExpedition[c.id][dayIdx]) || 0
+    }), {});
+  });
 
-  const [staffInputs, setStaffInputs] = useState<Record<string, number>>(
-    staffList.reduce((acc, s) => ({ ...acc, [s.id]: 0 }), {})
-  );
+  const [staffInputs, setStaffInputs] = useState<Record<string, number>>(() => {
+    const dayIdx = selectedDay - 1;
+    return staffList.reduce((acc, s) => ({
+      ...acc,
+      [s.id]: (existingStaff && existingStaff[s.id] && existingStaff[s.id][dayIdx]) || 0
+    }), {});
+  });
+
+  // Automatically load existing saved values when selectedDay changes
+  useEffect(() => {
+    const dayIdx = selectedDay - 1;
+    const nextCouriers: Record<string, number> = {};
+    couriersList.forEach(c => {
+      nextCouriers[c.id] = (existingExpedition && existingExpedition[c.id] && existingExpedition[c.id][dayIdx]) || 0;
+    });
+    setCourierInputs(nextCouriers);
+
+    const nextStaff: Record<string, number> = {};
+    staffList.forEach(s => {
+      nextStaff[s.id] = (existingStaff && existingStaff[s.id] && existingStaff[s.id][dayIdx]) || 0;
+    });
+    setStaffInputs(nextStaff);
+  }, [selectedDay, existingExpedition, existingStaff, couriersList, staffList]);
 
   // Totals
   const totalEkspedisi = Object.values(courierInputs).reduce((a, b) => Number(a || 0) + Number(b || 0), 0);
@@ -103,25 +131,35 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           
           {/* Date Selector */}
-          <div className="flex items-center gap-3 p-3 bg-zinc-50 rounded-xl border border-zinc-200">
-            <Calendar className="w-4 h-4 text-emerald-800" />
-            <label className="text-xs font-semibold text-zinc-700">
-              Pilih Tanggal:
-            </label>
-            <select
-              value={selectedDay}
-              onChange={(e) => setSelectedDay(parseInt(e.target.value, 10))}
-              className="bg-white border border-zinc-300 rounded-lg px-3 py-1 text-xs font-medium text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 cursor-pointer"
-            >
-              {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
-                <option key={d} value={d}>
-                  {d} {currentMonthInfo.name} {currentPeriod.year}
-                </option>
-              ))}
-            </select>
-            <span className="text-xs text-zinc-400">
-              (Status & Rekonsiliasi Hari Kerja)
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-zinc-50 rounded-xl border border-zinc-200">
+            <div className="flex items-center gap-3">
+              <Calendar className="w-4 h-4 text-emerald-800" />
+              <label className="text-xs font-semibold text-zinc-700">
+                Pilih Tanggal:
+              </label>
+              <select
+                value={selectedDay}
+                onChange={(e) => setSelectedDay(parseInt(e.target.value, 10))}
+                className="bg-white border border-zinc-300 rounded-lg px-3 py-1 text-xs font-medium text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 cursor-pointer"
+              >
+                {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    {d} {currentMonthInfo.name} {currentPeriod.year}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+              <span>Data tersimpan saat ini:</span>
+              <strong className="text-emerald-800 font-mono font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                {totalEkspedisi.toLocaleString('id-ID')} paket
+              </strong>
+              {totalEkspedisi > 0 && (
+                <span className="text-zinc-400 font-normal">
+                  (Anda bisa langsung tambah/edit paket susulan)
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

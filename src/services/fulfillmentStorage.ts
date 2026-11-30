@@ -172,3 +172,4 @@ export function subscribeToPeriodsCloud(onRemoteChange: () => void): () => void 
     supabase?.removeChannel(channel);
   };
 }
+

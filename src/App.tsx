@@ -837,7 +837,7 @@ export const App: React.FC = () => {
 
       {/* Modals */}
       <DataEntryModal
-        key={periodKey}
+        key={`${periodKey}-${isInputModalOpen}`}
         isOpen={isInputModalOpen}
         onClose={() => setIsInputModalOpen(false)}
         onSave={handleSaveDailyInput}
@@ -845,7 +845,15 @@ export const App: React.FC = () => {
         staffList={activeStaffList}
         currentPeriod={selectedPeriod}
         daysInMonth={daysInMonth}
-        initialDay={1}
+        initialDay={(() => {
+          const now = new Date();
+          if (now.getFullYear() === selectedPeriod.year && (now.getMonth() + 1) === selectedPeriod.month) {
+            return Math.min(now.getDate(), daysInMonth);
+          }
+          return 1;
+        })()}
+        existingExpedition={expeditionDaily}
+        existingStaff={staffDaily}
       />
 
       <UploadExcelModal
