@@ -885,6 +885,13 @@ export const App: React.FC = () => {
           activeTab === 'matrix' ||
           activeTab === 'sop'
         }
+        showPeriodInfo={
+          activeTab === 'overview' ||
+          activeTab === 'ekspedisi' ||
+          activeTab === 'staff' ||
+          activeTab === 'matrix' ||
+          activeTab === 'sop'
+        }
         totalVolume={totalVolume}
         selectedPeriod={selectedPeriod}
         onPeriodChange={handlePeriodChange}

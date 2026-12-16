@@ -26,6 +26,7 @@ export interface HeaderProps {
   onExportData: () => void;
   onOpenClearModal?: () => void;
   showUploadExcel?: boolean;
+  showPeriodInfo?: boolean;
   totalVolume: number;
   selectedPeriod: MonthPeriod;
   onPeriodChange: (period: MonthPeriod) => void;
@@ -42,6 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenUpload,
   onExportData,
   showUploadExcel = true,
+  showPeriodInfo = true,
   totalVolume,
   selectedPeriod,
   onPeriodChange,
@@ -117,11 +119,9 @@ export const Header: React.FC<HeaderProps> = ({
                 <h1 className="text-sm sm:text-lg font-bold text-zinc-900 dark:text-zinc-50 tracking-tight md:hidden">
                   ScentPack
                 </h1>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-800 border border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70">
-                  Fulfillment & Ekspedisi
-                </span>
 
-                {/* Period Selector Dropdown Trigger */}
+                {showPeriodInfo && (
+                /* Period Selector Dropdown Trigger */
                 <div className="relative" ref={menuRef}>
                   <button
                     type="button"
@@ -264,8 +264,10 @@ export const Header: React.FC<HeaderProps> = ({
                     </div>
                   )}
                 </div>
+                )}
               </div>
 
+              {showPeriodInfo && (
               <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 flex-wrap mt-0.5">
                 <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0 hidden sm:inline" />
                 <span>
@@ -311,6 +313,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </span>
                 )}
               </p>
+              )}
             </div>
           </div>
 
