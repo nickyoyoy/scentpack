@@ -13,6 +13,7 @@ import {
   Sun,
   Moon,
   Monitor,
+  LogOut,
 } from 'lucide-react';
 import scentpackLogo from '../assets/logo.png';
 import { MonthPeriod, INDONESIAN_MONTHS, getMonthInfo } from '../types/fulfillment';
@@ -34,6 +35,7 @@ export interface HeaderProps {
   cloudStatus?: 'local' | 'syncing' | 'synced' | 'error';
   theme?: ThemeMode;
   onCycleTheme?: () => void;
+  onLogout?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -49,6 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
   cloudStatus = 'local',
   theme = 'system',
   onCycleTheme,
+  onLogout,
 }) => {
   const [isPeriodMenuOpen, setIsPeriodMenuOpen] = useState<boolean>(false);
   const [pickerMonth, setPickerMonth] = useState<number>(selectedPeriod.month);
@@ -353,6 +356,19 @@ export const Header: React.FC<HeaderProps> = ({
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Export</span>
             </button>
+
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-rose-200 dark:hover:border-rose-900/60 transition-colors cursor-pointer"
+                title="Keluar dari akun"
+                aria-label="Logout"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Keluar</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

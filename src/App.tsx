@@ -42,6 +42,12 @@ import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { CheckCircle2 } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
 import {
+  LoginPage,
+  AuthSession,
+  loadAuthSession,
+  clearAuthSession,
+} from './components/LoginPage';
+import {
   loadLocalSortirState,
   loadSortirState,
   subscribeToSortirCloud,
@@ -56,6 +62,7 @@ import { LaporanPackingView } from './components/sortir/LaporanPackingView';
 
 export const App: React.FC = () => {
   const { theme, resolvedTheme, cycleTheme } = useTheme();
+  const [authSession, setAuthSession] = useState<AuthSession | null>(() => loadAuthSession());
   const [activeTab, setActiveTab] = useState<ActiveTab | 'sop'>('overview');
   const [sortirState, setSortirState] = useState<SortirState>(() => loadLocalSortirState());
 
@@ -785,6 +792,15 @@ export const App: React.FC = () => {
     showToast(`Berhasil mendistribusikan ${totalVolume.toLocaleString('id-ID')} paket ke ${countCore} Staff Inti sesuai SOP (${currentMonthInfo.name} ${selectedPeriod.year})!`);
   };
 
+  const handleLogout = useCallback(() => {
+    clearAuthSession();
+    setAuthSession(null);
+  }, []);
+
+  if (!authSession) {
+    return <LoginPage onLoginSuccess={setAuthSession} />;
+  }
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/50 dark:selection:text-blue-200 transition-colors md:pl-[60px]">
       
@@ -815,6 +831,7 @@ export const App: React.FC = () => {
         cloudStatus={cloudStatus}
         theme={theme}
         onCycleTheme={cycleTheme}
+        onLogout={handleLogout}
       />
 
       {/* 3. Main Content Container */}
