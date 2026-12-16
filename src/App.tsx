@@ -41,7 +41,12 @@ import { UploadExcelModal, UploadResult } from './components/UploadExcelModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { CheckCircle2 } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
-import { loadLocalSortirState, loadSortirState, type SortirState } from './services/sortirStorage';
+import {
+  loadLocalSortirState,
+  loadSortirState,
+  subscribeToSortirCloud,
+  type SortirState,
+} from './services/sortirStorage';
 import { ScanStationView } from './components/sortir/ScanStationView';
 import { MonitoringSortirView } from './components/sortir/MonitoringSortirView';
 import { DaftarMejaView } from './components/sortir/DaftarMejaView';
@@ -55,11 +60,16 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    loadSortirState().then((loaded) => {
-      if (!cancelled) setSortirState(loaded);
-    });
+    const syncSortir = () => {
+      loadSortirState().then((loaded) => {
+        if (!cancelled) setSortirState(loaded);
+      });
+    };
+    syncSortir();
+    const unsubscribe = subscribeToSortirCloud(syncSortir);
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, []);
 

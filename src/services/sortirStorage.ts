@@ -343,3 +343,37 @@ export function buildMonitoringSnapshot(state: SortirState): SortirMonitoringSna
     rows,
   };
 }
+
+export function subscribeToSortirCloud(onChange: () => void): () => void {
+  if (!isSupabaseConfigured || !supabase) {
+    return () => {};
+  }
+
+  const channel = supabase
+    .channel('scentpack-sortir-realtime')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'sortir_transactions' },
+      () => onChange(),
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'sortir_monitoring' },
+      () => onChange(),
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'sortir_meja_slots' },
+      () => onChange(),
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'sortir_expedisi' },
+      () => onChange(),
+    )
+    .subscribe();
+
+  return () => {
+    void supabase?.removeChannel(channel);
+  };
+}
