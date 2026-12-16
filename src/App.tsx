@@ -722,9 +722,16 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900/50 dark:selection:text-emerald-200 transition-colors">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900/50 dark:selection:text-emerald-200 transition-colors md:pl-[60px]">
       
-      {/* 1. Header with Dynamic Period Picker */}
+      {/* 1. Hover-Expand Sidebar (Desktop) & Tab Strip (Mobile) */}
+      <Navigation 
+        activeTab={activeTab} 
+        onTabChange={setActiveTab} 
+        daysInMonth={daysInMonth}
+      />
+
+      {/* 2. Compact Top Action & Period Header */}
       <Header
         onOpenInput={() => setIsInputModalOpen(true)}
         onOpenUpload={() => setIsUploadModalOpen(true)}
@@ -740,13 +747,6 @@ export const App: React.FC = () => {
         cloudStatus={cloudStatus}
         theme={theme}
         onCycleTheme={cycleTheme}
-      />
-
-      {/* 2. Navigation */}
-      <Navigation 
-        activeTab={activeTab} 
-        onTabChange={setActiveTab} 
-        daysInMonth={daysInMonth}
       />
 
       {/* 3. Main Content Container */}
