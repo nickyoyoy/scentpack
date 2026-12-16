@@ -45,6 +45,7 @@ import {
   LoginPage,
   AuthSession,
   loadAuthSession,
+  touchAuthSession,
   clearAuthSession,
 } from './components/LoginPage';
 import {
@@ -796,6 +797,68 @@ export const App: React.FC = () => {
     clearAuthSession();
     setAuthSession(null);
   }, []);
+
+  useEffect(() => {
+    if (!authSession) return;
+
+    let lastTouchAt = Date.now();
+
+    const verifyOrExpire = () => {
+      const active = loadAuthSession();
+      if (!active) {
+        setAuthSession(null);
+        return false;
+      }
+      return true;
+    };
+
+    const handleActivity = () => {
+      const now = Date.now();
+      if (now - lastTouchAt < 30_000) return;
+      lastTouchAt = now;
+      if (!touchAuthSession()) {
+        setAuthSession(null);
+      }
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') {
+        touchAuthSession();
+        return;
+      }
+      if (verifyOrExpire()) {
+        lastTouchAt = Date.now();
+        touchAuthSession();
+      }
+    };
+
+    const handlePageHide = () => {
+      touchAuthSession();
+    };
+
+    const intervalId = window.setInterval(() => {
+      verifyOrExpire();
+    }, 30_000);
+
+    window.addEventListener('pointerdown', handleActivity, { passive: true });
+    window.addEventListener('keydown', handleActivity, { passive: true });
+    window.addEventListener('touchstart', handleActivity, { passive: true });
+    window.addEventListener('scroll', handleActivity, { passive: true });
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    window.addEventListener('pagehide', handlePageHide);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('pointerdown', handleActivity);
+      window.removeEventListener('keydown', handleActivity);
+      window.removeEventListener('touchstart', handleActivity);
+      window.removeEventListener('scroll', handleActivity);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      window.removeEventListener('pagehide', handlePageHide);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [authSession]);
 
   if (!authSession) {
     return <LoginPage onLoginSuccess={setAuthSession} />;

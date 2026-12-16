@@ -4,25 +4,49 @@ import { Warehouse, Eye, EyeOff, Lock, User as UserIcon, AlertCircle } from 'luc
 export interface AuthSession {
   username: string;
   loggedInAt: number;
+  lastActiveAt: number;
 }
 
 const AUTH_STORAGE_KEY = 'scentpack_auth_session_v1';
+export const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
 
 export function loadAuthSession(): AuthSession | null {
   try {
     const raw = localStorage.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AuthSession>;
-    if (typeof parsed.username === 'string' && parsed.username.trim().length > 0) {
-      return {
-        username: parsed.username,
-        loggedInAt: typeof parsed.loggedInAt === 'number' ? parsed.loggedInAt : Date.now(),
-      };
+    if (typeof parsed.username !== 'string' || parsed.username.trim().length === 0) {
+      return null;
     }
-    return null;
+
+    const now = Date.now();
+    const loggedInAt = typeof parsed.loggedInAt === 'number' ? parsed.loggedInAt : now;
+    const lastActiveAt = typeof parsed.lastActiveAt === 'number' ? parsed.lastActiveAt : loggedInAt;
+
+    if (now - lastActiveAt > SESSION_TIMEOUT_MS) {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      return null;
+    }
+
+    return {
+      username: parsed.username,
+      loggedInAt,
+      lastActiveAt,
+    };
   } catch {
     return null;
   }
+}
+
+export function touchAuthSession(): AuthSession | null {
+  const session = loadAuthSession();
+  if (!session) return null;
+  const updated: AuthSession = {
+    ...session,
+    lastActiveAt: Date.now(),
+  };
+  saveAuthSession(updated);
+  return updated;
 }
 
 export function saveAuthSession(session: AuthSession): void {
@@ -61,9 +85,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
     const rawPassword = password;
 
     if (normalizedUser === 'sortir' && rawPassword === 'Sortirjay4') {
+      const now = Date.now();
       const session: AuthSession = {
         username: 'sortir',
-        loggedInAt: Date.now(),
+        loggedInAt: now,
+        lastActiveAt: now,
       };
       saveAuthSession(session);
       onLoginSuccess(session);
