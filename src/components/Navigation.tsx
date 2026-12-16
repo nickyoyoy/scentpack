@@ -10,8 +10,8 @@ import {
   FileText,
   Menu,
   X,
+  Warehouse,
 } from 'lucide-react';
-import scentpackLogo from '../assets/logo.png';
 import { ActiveTab } from '../types/fulfillment';
 
 type IconComponent = React.ComponentType<{ className?: string }>;
@@ -135,11 +135,12 @@ export const Navigation: React.FC<NavigationProps> = ({
         className="hidden md:flex flex-col fixed inset-y-0 left-0 z-40 w-[60px] hover:w-[240px] group bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 hover:shadow-2xl transition-[width,box-shadow] duration-200 ease-out overflow-hidden select-none"
       >
         <div className="h-[60px] px-3 flex items-center gap-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
-          <img
-            src={scentpackLogo}
-            alt="ScentPack Logo"
-            className="h-9 w-9 rounded-lg object-cover shrink-0"
-          />
+          <div
+            className="h-9 w-9 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center border border-blue-100/60 dark:border-blue-900/50 shadow-sm shrink-0"
+            aria-hidden="true"
+          >
+            <Warehouse className="w-5 h-5" />
+          </div>
           <div className="min-w-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap">
             <div className="text-sm font-bold text-zinc-900 dark:text-zinc-50 leading-tight">
               ScentPack
@@ -240,11 +241,12 @@ export const Navigation: React.FC<NavigationProps> = ({
           >
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2.5">
-                <img
-                  src={scentpackLogo}
-                  alt="ScentPack Logo"
-                  className="h-8 w-8 rounded-lg object-cover"
-                />
+                <div
+                  className="h-8 w-8 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center border border-blue-100/60 dark:border-blue-900/50 shadow-sm shrink-0"
+                  aria-hidden="true"
+                >
+                  <Warehouse className="w-4 h-4" />
+                </div>
                 <div>
                   <div className="text-sm font-bold text-zinc-900 dark:text-zinc-50">ScentPack</div>
                   <div className="text-[10px] text-blue-600 dark:text-blue-400 font-medium">

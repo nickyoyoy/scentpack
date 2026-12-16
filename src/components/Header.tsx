@@ -14,8 +14,8 @@ import {
   Moon,
   Monitor,
   LogOut,
+  Warehouse,
 } from 'lucide-react';
-import scentpackLogo from '../assets/logo.png';
 import { MonthPeriod, INDONESIAN_MONTHS, getMonthInfo } from '../types/fulfillment';
 import type { ThemeMode } from '../hooks/useTheme';
 
@@ -106,11 +106,12 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-2 sm:py-2.5 gap-2">
           {/* Brand & Context */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src={scentpackLogo}
-              alt="ScentPack Logo"
-              className="h-8 w-8 rounded-lg object-cover shrink-0 md:hidden"
-            />
+            <div
+              className="h-8 w-8 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center border border-blue-100/60 dark:border-blue-900/50 shadow-sm shrink-0 md:hidden"
+              aria-hidden="true"
+            >
+              <Warehouse className="w-4 h-4" />
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-sm sm:text-lg font-bold text-zinc-900 dark:text-zinc-50 tracking-tight md:hidden">
