@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
             <img
               src={scentpackLogo}
               alt="ScentPack Logo"
-              className="h-10 w-10 rounded-xl object-contain bg-white p-0.5 border border-zinc-200 dark:border-zinc-700 shadow-xs shrink-0"
+              className="h-9 w-9 rounded-lg object-cover shrink-0"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
