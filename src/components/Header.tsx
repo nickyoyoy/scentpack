@@ -1,9 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   FileSpreadsheet,
-  PlusCircle,
   Download,
-  Trash2,
   Calendar,
   ChevronDown,
   Plus,
@@ -21,11 +19,12 @@ import { MonthPeriod, INDONESIAN_MONTHS, getMonthInfo } from '../types/fulfillme
 import type { ThemeMode } from '../hooks/useTheme';
 
 export interface HeaderProps {
-  onOpenInput: () => void;
+  onOpenInput?: () => void;
   onOpenUpload: () => void;
-  onOpenSop: () => void;
+  onOpenSop?: () => void;
   onExportData: () => void;
-  onOpenClearModal: () => void;
+  onOpenClearModal?: () => void;
+  showUploadExcel?: boolean;
   totalVolume: number;
   selectedPeriod: MonthPeriod;
   onPeriodChange: (period: MonthPeriod) => void;
@@ -38,11 +37,9 @@ export interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  onOpenInput,
   onOpenUpload,
-  onOpenSop,
   onExportData,
-  onOpenClearModal,
+  showUploadExcel = true,
   totalVolume,
   selectedPeriod,
   onPeriodChange,
@@ -116,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <h1 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-50 tracking-tight md:hidden">
                   ScentPack
                 </h1>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70">
+                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-800 border border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70">
                   Fulfillment & Ekspedisi
                 </span>
 
@@ -126,15 +123,15 @@ export const Header: React.FC<HeaderProps> = ({
                     type="button"
                     onClick={() => setIsPeriodMenuOpen(!isPeriodMenuOpen)}
                     aria-expanded={isPeriodMenuOpen}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-emerald-900 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-300/80 dark:border-emerald-800 rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-blue-900 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/70 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-300/80 dark:border-blue-800 rounded-lg transition-colors cursor-pointer"
                     title="Klik untuk memilih bulan & tahun laporan"
                   >
-                    <Calendar className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                    <Calendar className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                     <span>
                       {currentMonthInfo.name} {selectedPeriod.year}
                     </span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 transition-transform ${
+                      className={`w-3.5 h-3.5 text-blue-700 dark:text-blue-400 transition-transform ${
                         isPeriodMenuOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -144,7 +141,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <div className="absolute left-0 mt-2 w-80 bg-white dark:bg-zinc-900 rounded-xl shadow-xl border border-zinc-200 dark:border-zinc-800 p-4 z-50 space-y-3">
                       <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-2">
                         <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                          <Calendar className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                          <Calendar className="w-4 h-4 text-blue-700 dark:text-blue-400" />
                           Pilih Periode Dashboard
                         </span>
                         <span className="text-[10px] text-zinc-400 dark:text-zinc-500">
@@ -167,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
                                 key={`${p.year}-${p.month}`}
                                 className={`group flex items-center rounded-md font-medium text-xs transition-colors ${
                                   isCurrent
-                                    ? 'bg-emerald-700 text-white'
+                                    ? 'bg-blue-700 text-white'
                                     : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200'
                                 }`}
                               >
@@ -216,7 +213,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <select
                               value={pickerMonth}
                               onChange={(e) => setPickerMonth(Number(e.target.value))}
-                              className="w-full text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-md px-2 py-1.5 text-zinc-800 dark:text-zinc-100 font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                              className="w-full text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-md px-2 py-1.5 text-zinc-800 dark:text-zinc-100 font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600"
                             >
                               {INDONESIAN_MONTHS.map((m) => (
                                 <option key={m.number} value={m.number}>
@@ -233,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <select
                               value={pickerYear}
                               onChange={(e) => setPickerYear(Number(e.target.value))}
-                              className="w-full text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-md px-2 py-1.5 text-zinc-800 dark:text-zinc-100 font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                              className="w-full text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-md px-2 py-1.5 text-zinc-800 dark:text-zinc-100 font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600"
                             >
                               {yearsList.map((y) => (
                                 <option key={y} value={y}>
@@ -247,7 +244,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <button
                           type="button"
                           onClick={handleApplyCustomPeriod}
-                          className="w-full mt-2 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full mt-2 py-1.5 bg-blue-700 hover:bg-blue-600 text-white rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Tampilkan / Buka Periode Ini</span>
@@ -268,15 +265,15 @@ export const Header: React.FC<HeaderProps> = ({
               <p className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 flex-wrap mt-0.5">
                 <Calendar className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
                 <span>
-                  Periode: 1 – {daysInMonth} {currentMonthInfo.name} {selectedPeriod.year} •{' '}
+                  Periode: 1 â€“ {daysInMonth} {currentMonthInfo.name} {selectedPeriod.year} â€¢{' '}
                   <strong className="text-zinc-800 dark:text-zinc-200 font-semibold tabular-nums">
                     {totalVolume.toLocaleString('id-ID')} Total Paket
                   </strong>
                 </span>
-                <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                <span className="text-zinc-300 dark:text-zinc-700">â€¢</span>
                 {cloudStatus === 'synced' ? (
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 dark:text-blue-400"
                     title="Data tersimpan & sinkron otomatis di Server Supabase"
                   >
                     <Cloud className="w-3 h-3" />
@@ -332,43 +329,27 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onOpenUpload}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-lg transition-colors cursor-pointer"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-              <span className="hidden sm:inline">Upload Excel</span>
-              <span className="sm:hidden">Upload</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenInput}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-lg shadow-xs transition-colors cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Input Data Harian</span>
-            </button>
+            {showUploadExcel && (
+              <button
+                type="button"
+                onClick={onOpenUpload}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-lg transition-colors cursor-pointer"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
+                <span className="hidden sm:inline">Upload Excel</span>
+                <span className="sm:hidden">Upload</span>
+              </button>
+            )}
 
             <button
               type="button"
               onClick={onExportData}
-              className="inline-flex items-center justify-center p-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
               title="Export CSV / Laporan"
               aria-label="Export CSV"
             >
               <Download className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenClearModal}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-rose-200 dark:hover:border-rose-800 transition-colors cursor-pointer"
-              title="Hapus / Kosongkan Seluruh Data"
-            >
-              <Trash2 className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
-              <span className="hidden md:inline">Hapus Data</span>
+              <span className="hidden sm:inline">Export</span>
             </button>
           </div>
         </div>

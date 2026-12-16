@@ -92,7 +92,7 @@ export const ResetConfirmModal: React.FC<ResetConfirmModalProps> = ({
                 onConfirmRestore();
                 onClose();
               }}
-              className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-600 underline cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-600 underline cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
               Reset ke Data Asli

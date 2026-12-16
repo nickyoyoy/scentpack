@@ -69,7 +69,16 @@ export interface StaffMeta {
 
 export type DailyRecord = Record<string, number[]>;
 
-export type ActiveTab = 'overview' | 'ekspedisi' | 'staff' | 'matrix';
+export type ActiveTab =
+  | 'overview'
+  | 'ekspedisi'
+  | 'staff'
+  | 'matrix'
+  | 'scan'
+  | 'monitoring'
+  | 'meja'
+  | 'daftar-ekspedisi'
+  | 'history';
 
 export interface PeakDayInfo {
   day: number;

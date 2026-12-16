@@ -720,7 +720,7 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
         <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-900/80">
           <div>
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              <FileSpreadsheet className="w-4 h-4 text-blue-700 dark:text-blue-400" />
               Upload Data Spreadsheet (XLSX / CSV)
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -748,7 +748,7 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-xl p-6 text-center transition-all ${
               dragActive 
-                ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30' 
+                ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/30' 
                 : 'border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-50/50 dark:bg-zinc-800/40'
             }`}
           >
@@ -761,14 +761,14 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
             />
             
             <div className="flex flex-col items-center">
-              <div className="p-3 bg-emerald-50 text-emerald-800 rounded-full mb-2 ring-1 ring-emerald-200">
+              <div className="p-3 bg-blue-50 text-blue-800 rounded-full mb-2 ring-1 ring-blue-200">
                 <Upload className="w-5 h-5" />
               </div>
               <p className="text-xs font-semibold text-zinc-800">
                 Tarik file Excel ke sini, atau{' '}
                 <label 
                   htmlFor="file-upload" 
-                  className="text-emerald-700 hover:text-emerald-800 underline cursor-pointer"
+                  className="text-blue-700 hover:text-blue-800 underline cursor-pointer"
                 >
                   pilih file
                 </label>
@@ -786,7 +786,7 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
               className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-left transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2 text-zinc-700">
-                <FileText className="w-4 h-4 text-emerald-800 shrink-0" />
+                <FileText className="w-4 h-4 text-blue-800 shrink-0" />
                 <span>Template Log Scan Resi (Format Meja & Anggota)</span>
               </span>
               <Download className="w-3.5 h-3.5 text-zinc-400" />
@@ -818,21 +818,21 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
             const yVal = previewData.detectedYear || currentPeriod.year;
             const totalDays = getDaysInMonth(yVal, mInfo.number);
             return (
-              <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-300 text-xs space-y-3">
-                <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
-                  <span className="font-bold text-emerald-950 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-emerald-700" />
+              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-300 text-xs space-y-3">
+                <div className="flex items-center justify-between border-b border-blue-200 pb-2">
+                  <span className="font-bold text-blue-950 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-blue-700" />
                     Format Terdeteksi: Log Scan Resi ({mInfo.name} {yVal})
                   </span>
-                  <span className="font-mono text-emerald-800 font-semibold bg-emerald-100 px-2 py-0.5 rounded">
+                  <span className="font-mono text-blue-800 font-semibold bg-blue-100 px-2 py-0.5 rounded">
                     {previewData.totalScanned.toLocaleString('id-ID')} Total Resi
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono text-emerald-900 bg-white p-2.5 rounded-lg border border-emerald-200">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono text-blue-900 bg-white p-2.5 rounded-lg border border-blue-200">
                   <div>Periode: <strong className="text-zinc-900">{mInfo.name} {yVal}</strong> ({totalDays} hr)</div>
                   <div>Rentang: <strong className="text-zinc-900">{previewData.detectedDays.length} hari</strong> ({previewData.detectedDays[0]} - {previewData.detectedDays[previewData.detectedDays.length - 1]} {mInfo.short})</div>
-                  <div>Metode: <strong className="text-emerald-800 font-bold">Shared Table (Bagi Bulat)</strong></div>
+                  <div>Metode: <strong className="text-blue-800 font-bold">Shared Table (Bagi Bulat)</strong></div>
                 </div>
 
                 {/* Rincian per Tanggal yang Terdeteksi */}
@@ -860,7 +860,7 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
                           <span className="font-mono font-bold text-zinc-900 w-12 shrink-0">
                             {d} Okt:
                           </span>
-                          <span className="font-mono font-semibold text-emerald-800">
+                          <span className="font-mono font-semibold text-blue-800">
                             {breakdown.total.toLocaleString('id-ID')} pkt
                           </span>
                           <span className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${
@@ -892,18 +892,18 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
 
           {/* Preview: Matrix Format */}
           {previewData && previewData.type === 'MATRIX_REKAP' && (
-            <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-300 text-xs space-y-3">
-              <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
-                <span className="font-bold text-emerald-950 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+            <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-300 text-xs space-y-3">
+              <div className="flex items-center justify-between border-b border-blue-200 pb-2">
+                <span className="font-bold text-blue-950 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-blue-700" />
                   Format Matriks Berhasil Dibaca!
                 </span>
-                <span className="font-mono text-emerald-800 font-semibold bg-emerald-100 px-2 py-0.5 rounded">
+                <span className="font-mono text-blue-800 font-semibold bg-blue-100 px-2 py-0.5 rounded">
                   {previewData.calculatedTotal.toLocaleString('id-ID')} Total Paket
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-emerald-800 font-mono text-[11px] bg-white p-2.5 rounded-lg border border-emerald-200">
+              <div className="grid grid-cols-2 gap-2 text-blue-800 font-mono text-[11px] bg-white p-2.5 rounded-lg border border-blue-200">
                 <div>Ekspedisi Terdeteksi: <strong className="text-zinc-900">{previewData.courierCount} kurir</strong></div>
                 <div>Staff di File: <strong className="text-zinc-900">{previewData.hasStaff ? `${previewData.staffCount} staff` : 'Tidak Ada di File'}</strong></div>
               </div>
@@ -921,7 +921,7 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
                       id="auto-distribute"
                       checked={autoDistributeStaff}
                       onChange={(e) => setAutoDistributeStaff(e.target.checked)}
-                      className="mt-0.5 rounded border-amber-400 text-emerald-800 focus:ring-emerald-700 cursor-pointer"
+                      className="mt-0.5 rounded border-amber-400 text-blue-800 focus:ring-blue-700 cursor-pointer"
                     />
                     <label htmlFor="auto-distribute" className="text-amber-950 font-semibold cursor-pointer">
                       Otomatis bagi rata kuota harian ke {previewIsNov ? '7' : '4'} Staff Inti sesuai SOP?
@@ -953,7 +953,7 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
           <button
             onClick={handleApply}
             disabled={!previewData || parsing}
-            className="px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-700 disabled:opacity-50 disabled:pointer-events-none rounded-lg shadow-2xs transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-white bg-blue-800 hover:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none rounded-lg shadow-2xs transition-colors cursor-pointer"
           >
             Terapkan Data ke Dashboard
           </button>

@@ -1,0 +1,399 @@
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  QrCode,
+  Lock,
+  LockOpen,
+  XCircle,
+  ShoppingCart,
+  PieChart,
+  Package,
+  Download,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+} from 'lucide-react';
+import { getWibDateIso, type SortirState } from '../../services/sortirStorage';
+import { performCancelScan, performScan } from '../../services/sortirActions';
+
+export interface ScanStationViewProps {
+  state: SortirState;
+  onStateChange: (next: SortirState) => void;
+  onNotify: (msg: string) => void;
+}
+
+export const ScanStationView: React.FC<ScanStationViewProps> = ({
+  state,
+  onStateChange,
+  onNotify,
+}) => {
+  const [resiInput, setResiInput] = useState('');
+  const [mejaInput, setMejaInput] = useState('1');
+  const [cancelInput, setCancelInput] = useState('');
+  const [isAutoMode, setIsAutoMode] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const resiRef = useRef<HTMLInputElement>(null);
+  const mejaRef = useRef<HTMLInputElement>(null);
+  const cancelRef = useRef<HTMLInputElement>(null);
+
+  const todayIso = getWibDateIso();
+
+  const todayScans = useMemo(
+    () => state.transactions.filter((t) => t.status === 'active' && t.wib_date === todayIso),
+    [state.transactions, todayIso],
+  );
+
+  const byExpedisi = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const tx of todayScans) {
+      map.set(tx.expedisi_name, (map.get(tx.expedisi_name) ?? 0) + 1);
+    }
+    return [...map.entries()].sort((a, b) => b[1] - a[1]);
+  }, [todayScans]);
+
+  const handleToggleAuto = () => {
+    if (!isAutoMode) {
+      const m = parseInt(mejaInput.trim(), 10);
+      if (![1, 2, 3, 4].includes(m)) {
+        setFeedback({ ok: false, text: 'Isi nomor meja (1, 2, 3, atau 4) sebelum mengunci mode Auto.' });
+        mejaRef.current?.focus();
+        return;
+      }
+      setIsAutoMode(true);
+      resiRef.current?.focus();
+    } else {
+      setIsAutoMode(false);
+    }
+  };
+
+  const handleScanSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (busy || !resiInput.trim()) return;
+    const pos = parseInt(mejaInput.trim(), 10);
+    if (![1, 2, 3, 4].includes(pos)) {
+      setFeedback({ ok: false, text: 'Nomor meja tidak valid. Masukkan angka 1, 2, 3, atau 4.' });
+      mejaRef.current?.focus();
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const result = await performScan(state, resiInput, pos, isAutoMode ? 'auto' : 'normal');
+      setFeedback({ ok: result.ok, text: result.message });
+      if (result.ok && result.nextState) {
+        onStateChange(result.nextState);
+        onNotify(result.message);
+      }
+      setResiInput('');
+      if (!isAutoMode) {
+        mejaRef.current?.focus();
+      } else {
+        resiRef.current?.focus();
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCancelSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy || !cancelInput.trim()) return;
+    setBusy(true);
+    try {
+      const result = await performCancelScan(state, cancelInput);
+      setFeedback({ ok: result.ok, text: result.message });
+      if (result.ok && result.nextState) {
+        onStateChange(result.nextState);
+        onNotify(result.message);
+      }
+      setCancelInput('');
+      resiRef.current?.focus();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDownloadReport = () => {
+    const header = ['#', 'Nomor Resi', 'Nomor Meja', 'Staff', 'Ekspedisi', 'Tanggal WIB'];
+    const rows = state.transactions.map((t, idx) => [
+      idx + 1,
+      t.resi,
+      t.meja_code,
+      t.staff_name,
+      t.expedisi_name,
+      t.wib_date,
+    ]);
+    const csv = [header, ...rows]
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Sortir_Paket_${todayIso}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top 3-Column Scan Paket Card (matching gudang-sortir) */}
+      <section className="bg-white dark:bg-zinc-900 p-6 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-2.5">
+            <QrCode className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+            <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">Scan Paket</h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className={`text-xs px-2.5 py-1 rounded-md font-medium border ${
+                isAutoMode
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                  : 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800'
+              }`}
+            >
+              Mode: {isAutoMode ? `Auto Scan (Meja ${mejaInput})` : 'Normal Scan'}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              Scanner Ready
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+          {/* 1. Nomor Resi Input */}
+          <form onSubmit={handleScanSubmit} className="w-full">
+            <label
+              className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-2 block uppercase tracking-wider"
+              htmlFor="sp-input-resi"
+            >
+              Nomor Resi / Paket
+            </label>
+            <div className="relative">
+              <input
+                ref={resiRef}
+                id="sp-input-resi"
+                type="text"
+                value={resiInput}
+                onChange={(e) => setResiInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !isAutoMode) {
+                    e.preventDefault();
+                    mejaRef.current?.focus();
+                    mejaRef.current?.select();
+                  }
+                }}
+                placeholder="Scan Barcode Resi..."
+                autoComplete="off"
+                autoFocus
+                className="w-full h-12 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 pr-10 text-sm font-mono font-medium text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 transition-all"
+              />
+              <QrCode className="w-5 h-5 text-indigo-600 dark:text-indigo-400 absolute right-3.5 top-3.5 pointer-events-none" />
+            </div>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5 flex items-center gap-1">
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              Arahkan barcode scanner ke input resi
+            </p>
+          </form>
+
+          {/* 2. Nomor Meja Input + Auto Toggle */}
+          <form onSubmit={handleScanSubmit} className="w-full">
+            <label
+              className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-2 block uppercase tracking-wider"
+              htmlFor="sp-input-meja"
+            >
+              Nomor Meja (1 - 4)
+            </label>
+            <div className="flex gap-2">
+              <input
+                ref={mejaRef}
+                id="sp-input-meja"
+                type="text"
+                value={mejaInput}
+                disabled={isAutoMode}
+                onChange={(e) => setMejaInput(e.target.value)}
+                placeholder="1, 2, 3, atau 4..."
+                autoComplete="off"
+                className="flex-1 min-w-0 h-12 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 disabled:opacity-60 transition-all"
+              />
+              <button
+                type="button"
+                onClick={handleToggleAuto}
+                className={`px-4 h-12 rounded-xl text-sm font-semibold border transition-all cursor-pointer select-none shadow-xs flex items-center gap-1.5 ${
+                  isAutoMode
+                    ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
+                    : 'bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700'
+                }`}
+              >
+                {isAutoMode ? <Lock className="w-4 h-4" /> : <LockOpen className="w-4 h-4" />}
+                <span>Auto</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5 flex items-center gap-1">
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              {isAutoMode
+                ? `Meja ${mejaInput} terkunci otomatis`
+                : 'Ketik atau scan barcode meja: 1, 2, 3, atau 4'}
+            </p>
+          </form>
+
+          {/* 3. Scan Paket Cancel */}
+          <form onSubmit={handleCancelSubmit} className="w-full">
+            <label
+              className="text-xs font-semibold text-rose-600 dark:text-rose-400 mb-2 flex items-center gap-1 uppercase tracking-wider"
+              htmlFor="sp-input-cancel"
+            >
+              <XCircle className="w-3.5 h-3.5" />
+              Scan Paket Cancel
+            </label>
+            <div className="relative">
+              <input
+                ref={cancelRef}
+                id="sp-input-cancel"
+                type="text"
+                value={cancelInput}
+                onChange={(e) => setCancelInput(e.target.value)}
+                placeholder="Nomor Resi Paket Cancel..."
+                autoComplete="off"
+                className="w-full h-12 bg-zinc-50 dark:bg-zinc-800 border border-rose-300 dark:border-rose-800 rounded-xl px-4 pr-10 text-sm font-mono font-medium text-rose-700 dark:text-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all"
+              />
+              <ShoppingCart className="w-5 h-5 text-rose-500 absolute right-3.5 top-3.5 pointer-events-none" />
+            </div>
+            <p className="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-1.5 flex items-center gap-1">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              Scan resi di sini untuk langsung membatalkan
+            </p>
+          </form>
+        </div>
+
+        {feedback && (
+          <div
+            className={`mt-4 p-3 rounded-xl border text-xs font-medium flex items-center gap-2 ${
+              feedback.ok
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+            }`}
+          >
+            {feedback.ok ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            )}
+            <span>{feedback.text}</span>
+          </div>
+        )}
+      </section>
+
+      {/* Two-Column Status Cards */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Left: Scan Saat Ini (Per Ekspedisi) */}
+        <section className="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 flex flex-col min-h-[420px] overflow-hidden">
+          <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 flex justify-between items-center">
+            <div className="flex items-center gap-2.5">
+              <PieChart className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">Scan Saat Ini</h3>
+            </div>
+            <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+              Per Ekspedisi
+            </span>
+          </div>
+
+          <div className="flex-1 flex flex-col">
+            <table className="w-full text-left">
+              <thead className="bg-zinc-50 dark:bg-zinc-800/70 text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-semibold">
+                <tr>
+                  <th className="px-6 py-3.5">Nama Expedisi</th>
+                  <th className="px-6 py-3.5 text-center">Jumlah Paket</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800 text-sm">
+                {byExpedisi.map(([name, count]) => (
+                  <tr key={name} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                    <td className="px-6 py-3 font-semibold text-zinc-900 dark:text-zinc-100">
+                      {name}
+                    </td>
+                    <td className="px-6 py-3 text-center font-mono font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                      {count}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {byExpedisi.length === 0 && (
+              <div className="py-16 text-center flex-1 flex flex-col items-center justify-center">
+                <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-3">
+                  <Package className="w-8 h-8 text-zinc-400 dark:text-zinc-500" />
+                </div>
+                <h4 className="text-base font-semibold text-zinc-600 dark:text-zinc-300">
+                  Tidak Ada Riwayat Scan
+                </h4>
+                <p className="text-xs text-zinc-400 dark:text-zinc-500 px-10 mt-1 max-w-sm">
+                  Hubungkan Scanner ke Komputer &amp; Scan Paket terlebih dahulu untuk mulai memproses sortir.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Right: Riwayat Pemeriksaan */}
+        <section className="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 flex flex-col min-h-[420px] overflow-hidden">
+          <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 flex justify-between items-center">
+            <div>
+              <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-0.5">
+                Sudah Di scan
+              </span>
+              <div className="flex items-baseline gap-2">
+                <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 font-mono tabular-nums">
+                  {todayScans.length}
+                </p>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">paket aktif</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadReport}
+              className="bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 px-3.5 py-2 rounded-xl text-zinc-800 dark:text-zinc-100 font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download Report</span>
+            </button>
+          </div>
+
+          <div className="flex-1 flex flex-col overflow-y-auto max-h-[380px]">
+            <table className="w-full text-left tabular-nums">
+              <thead className="bg-zinc-50 dark:bg-zinc-800/70 text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-semibold sticky top-0">
+                <tr>
+                  <th className="px-4 py-3.5 w-12 text-center">#</th>
+                  <th className="px-4 py-3.5">Nomor Resi</th>
+                  <th className="px-4 py-3.5 text-center">Nomor Meja</th>
+                  <th className="px-4 py-3.5">Ekspedisi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800 text-sm">
+                {state.transactions.slice(0, 50).map((tx, idx) => (
+                  <tr key={tx.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                    <td className="px-4 py-2.5 text-center font-mono text-xs text-zinc-400">
+                      {idx + 1}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                      {tx.resi}
+                    </td>
+                    <td className="px-4 py-2.5 text-center text-zinc-600 dark:text-zinc-400">
+                      {tx.meja_code}
+                    </td>
+                    <td className="px-4 py-2.5 font-medium text-indigo-600 dark:text-indigo-400">
+                      {tx.expedisi_name}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};

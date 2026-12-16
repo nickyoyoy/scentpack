@@ -41,10 +41,37 @@ import { UploadExcelModal, UploadResult } from './components/UploadExcelModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { CheckCircle2 } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
+import {
+  loadLocalSortirState,
+  loadSortirState,
+  subscribeToSortirCloud,
+  type SortirState,
+} from './services/sortirStorage';
+import { ScanStationView } from './components/sortir/ScanStationView';
+import { MonitoringSortirView } from './components/sortir/MonitoringSortirView';
+import { DaftarMejaView } from './components/sortir/DaftarMejaView';
+import { DaftarEkspedisiView } from './components/sortir/DaftarEkspedisiView';
+import { HistoryScanView } from './components/sortir/HistoryScanView';
 
 export const App: React.FC = () => {
   const { theme, resolvedTheme, cycleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<ActiveTab | 'sop'>('overview');
+  const [sortirState, setSortirState] = useState<SortirState>(() => loadLocalSortirState());
+
+  useEffect(() => {
+    let cancelled = false;
+    const syncSortir = () => {
+      loadSortirState().then((loaded) => {
+        if (!cancelled) setSortirState(loaded);
+      });
+    };
+    syncSortir();
+    const unsubscribe = subscribeToSortirCloud(syncSortir);
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
 
   // Selected Period (Bulan & Tahun Dinamis, default: Oktober 2026)
   const [selectedPeriod, setSelectedPeriod] = useState<MonthPeriod>(() => {
@@ -244,7 +271,7 @@ export const App: React.FC = () => {
     }
   }, [registeredPeriods]);
 
-  // Current active month's expedition daily record (ensures array length is daysInMonth)
+  // Current active month's expedition daily record (merges saved periods + live Scan Station scans)
   const expeditionDaily = useMemo<DailyRecord>(() => {
     const raw = multiExpedition[periodKey];
     const res: DailyRecord = {};
@@ -256,13 +283,27 @@ export const App: React.FC = () => {
       }
       res[c.id] = newArr;
     });
+
+    for (const tx of sortirState.transactions) {
+      if (tx.status !== 'active' || !tx.wib_date.startsWith(periodKey)) continue;
+      const dayIdx = parseInt(tx.wib_date.slice(8, 10), 10) - 1;
+      if (dayIdx < 0 || dayIdx >= daysInMonth) continue;
+      const expUpper = tx.expedisi_name.trim().toUpperCase();
+      const matched =
+        COURIERS_LIST.find((c) => c.name.toUpperCase() === expUpper) ||
+        COURIERS_LIST.find((c) => c.id === 'lainnya');
+      if (matched && res[matched.id]) {
+        res[matched.id][dayIdx] += 1;
+      }
+    }
+
     return res;
-  }, [multiExpedition, periodKey, daysInMonth]);
+  }, [multiExpedition, periodKey, daysInMonth, sortirState.transactions]);
 
   // Active staff list dynamically resolved by period (<= Oct 2026: 5 staff, >= Nov 2026: 7 staff)
   const activeStaffList = useMemo(() => getStaffListForPeriod(selectedPeriod), [selectedPeriod]);
 
-  // Current active month's staff daily record
+  // Current active month's staff daily record (merges saved periods + live Scan Station scans)
   const staffDaily = useMemo<DailyRecord>(() => {
     const raw = multiStaff[periodKey];
     const res: DailyRecord = {};
@@ -274,8 +315,30 @@ export const App: React.FC = () => {
       }
       res[s.id] = newArr;
     });
+
+    const rrCounter = new Map<string, number>();
+    for (const tx of sortirState.transactions) {
+      if (tx.status !== 'active' || !tx.wib_date.startsWith(periodKey)) continue;
+      const dayIdx = parseInt(tx.wib_date.slice(8, 10), 10) - 1;
+      if (dayIdx < 0 || dayIdx >= daysInMonth) continue;
+      const names = tx.staff_name
+        .split(',')
+        .map((n) => n.trim().toLowerCase())
+        .filter(Boolean);
+      const matchedStaff = activeStaffList.filter((s) =>
+        names.includes(s.name.toLowerCase()),
+      );
+      if (matchedStaff.length > 0) {
+        const key = `${tx.pos_number}-${dayIdx}`;
+        const idx = rrCounter.get(key) ?? 0;
+        const target = matchedStaff[idx % matchedStaff.length];
+        rrCounter.set(key, idx + 1);
+        res[target.id][dayIdx] += 1;
+      }
+    }
+
     return res;
-  }, [multiStaff, periodKey, daysInMonth, activeStaffList]);
+  }, [multiStaff, periodKey, daysInMonth, activeStaffList, sortirState.transactions]);
 
   // List of all available periods saved or standard default
   const availablePeriods = useMemo<MonthPeriod[]>(() => {
@@ -722,7 +785,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900/50 dark:selection:text-emerald-200 transition-colors md:pl-[60px]">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/50 dark:selection:text-blue-200 transition-colors md:pl-[60px]">
       
       {/* 1. Hover-Expand Sidebar (Desktop) & Tab Strip (Mobile) */}
       <Navigation 
@@ -733,11 +796,15 @@ export const App: React.FC = () => {
 
       {/* 2. Compact Top Action & Period Header */}
       <Header
-        onOpenInput={() => setIsInputModalOpen(true)}
         onOpenUpload={() => setIsUploadModalOpen(true)}
-        onOpenSop={() => setIsSopModalOpen(true)}
-        onOpenClearModal={() => setIsClearModalOpen(true)}
         onExportData={handleExportData}
+        showUploadExcel={
+          activeTab === 'overview' ||
+          activeTab === 'ekspedisi' ||
+          activeTab === 'staff' ||
+          activeTab === 'matrix' ||
+          activeTab === 'sop'
+        }
         totalVolume={totalVolume}
         selectedPeriod={selectedPeriod}
         onPeriodChange={handlePeriodChange}
@@ -752,17 +819,63 @@ export const App: React.FC = () => {
       {/* 3. Main Content Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
-        {/* KPI Summary Cards */}
-        <KpiMetrics
-          totalVolume={totalVolume}
-          dailyAvg={dailyAvg}
-          topCourier={topCourier}
-          topStaff={topStaff}
-          peakDay={peakDay}
-          leaderStats={leaderStats}
-          daysInMonth={daysInMonth}
-          isNovOrLater={isNov2026OrLater(selectedPeriod)}
-        />
+        {/* KPI Summary Cards (Analitik Tabs) */}
+        {(activeTab === 'overview' ||
+          activeTab === 'ekspedisi' ||
+          activeTab === 'staff' ||
+          activeTab === 'matrix') && (
+          <KpiMetrics
+            totalVolume={totalVolume}
+            dailyAvg={dailyAvg}
+            topCourier={topCourier}
+            topStaff={topStaff}
+            peakDay={peakDay}
+            leaderStats={leaderStats}
+            daysInMonth={daysInMonth}
+            isNovOrLater={isNov2026OrLater(selectedPeriod)}
+          />
+        )}
+
+        {/* Operasional Sortir Tabs */}
+        {activeTab === 'scan' && (
+          <ScanStationView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'monitoring' && (
+          <MonitoringSortirView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'meja' && (
+          <DaftarMejaView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'daftar-ekspedisi' && (
+          <DaftarEkspedisiView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'history' && (
+          <HistoryScanView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
 
         {/* Tab 1: Overview */}
         {activeTab === 'overview' && (
@@ -831,13 +944,13 @@ export const App: React.FC = () => {
 
       {/* 4. Subtle Footer */}
       <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-4 mt-12 text-center text-xs text-zinc-400 dark:text-zinc-500 transition-colors">
-        <p>ScentPack • SCENTPLUS Fulfillment & Ekspedisi Analytics • Multi-Bulan & Multi-Tahun</p>
+        <p>ScentPack â€¢ SCENTPLUS Fulfillment & Ekspedisi Analytics â€¢ Multi-Bulan & Multi-Tahun</p>
       </footer>
 
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-zinc-900 text-white text-xs font-medium rounded-xl shadow-lg border border-zinc-700 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
