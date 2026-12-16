@@ -10,7 +10,9 @@ export interface CameraBarcodeScannerProps {
 
 function playBeep() {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
@@ -37,6 +39,7 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
 }) => {
   const regionId = useId().replace(/:/g, '_');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [starting, setStarting] = useState(true);
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
 
@@ -48,24 +51,34 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
 
   useEffect(() => {
     let active = true;
-    const scanner = new Html5Qrcode(regionId, {
-      formatsToSupport: [
-        Html5QrcodeSupportedFormats.CODE_128,
-        Html5QrcodeSupportedFormats.CODE_39,
-        Html5QrcodeSupportedFormats.CODE_93,
-        Html5QrcodeSupportedFormats.CODABAR,
-        Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.EAN_8,
-        Html5QrcodeSupportedFormats.UPC_A,
-        Html5QrcodeSupportedFormats.ITF,
-        Html5QrcodeSupportedFormats.QR_CODE,
-      ],
-      experimentalFeatures: {
-        useBarCodeDetectorIfSupported: true,
-      },
-      verbose: false,
-    });
-    scannerRef.current = scanner;
+    let scanner: Html5Qrcode | null = null;
+
+    try {
+      scanner = new Html5Qrcode(regionId, {
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.CODE_93,
+          Html5QrcodeSupportedFormats.CODABAR,
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.ITF,
+          Html5QrcodeSupportedFormats.QR_CODE,
+        ],
+        experimentalFeatures: {
+          useBarCodeDetectorIfSupported: true,
+        },
+        verbose: false,
+      });
+      scannerRef.current = scanner;
+    } catch (err) {
+      setStarting(false);
+      setErrorMsg(
+        `Gagal inisialisasi kamera: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return;
+    }
 
     scanner
       .start(
@@ -73,10 +86,10 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
         {
           fps: 12,
           qrbox: (viewW: number, viewH: number) => ({
-            width: Math.min(340, Math.max(200, Math.floor(viewW * 0.85))),
-            height: Math.min(130, Math.max(80, Math.floor(viewH * 0.45))),
+            width: Math.min(340, Math.max(180, Math.floor(viewW * 0.85))),
+            height: Math.min(130, Math.max(70, Math.floor(viewH * 0.45))),
           }),
-          aspectRatio: 1.6,
+          aspectRatio: 1.5,
         },
         (decodedText) => {
           const clean = decodedText.trim().toUpperCase();
@@ -87,7 +100,11 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
           }
           lastScanRef.current = { code: clean, at: now };
           playBeep();
-          if (navigator.vibrate) navigator.vibrate(50);
+          try {
+            if (navigator.vibrate) navigator.vibrate(50);
+          } catch {
+            // ignore
+          }
           onDetectedRef.current(clean);
         },
         () => {
@@ -95,7 +112,8 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
         },
       )
       .then(() => {
-        if (!active) return;
+        if (!active || !scanner) return;
+        setStarting(false);
         try {
           const caps = scanner.getRunningTrackCameraCapabilities();
           setTorchSupported(Boolean(caps.torchFeature().isSupported()));
@@ -105,6 +123,7 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
       })
       .catch((err) => {
         if (!active) return;
+        setStarting(false);
         const msg = err instanceof Error ? err.message : String(err);
         setErrorMsg(
           msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')
@@ -118,10 +137,24 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
       const inst = scannerRef.current;
       scannerRef.current = null;
       if (inst) {
-        inst
-          .stop()
-          .then(() => inst.clear())
-          .catch(() => {});
+        try {
+          if (inst.isScanning) {
+            void inst
+              .stop()
+              .then(() => {
+                try {
+                  inst.clear();
+                } catch {
+                  // ignore
+                }
+              })
+              .catch(() => {});
+          } else {
+            inst.clear();
+          }
+        } catch {
+          // never throw synchronously in React cleanup
+        }
       }
     };
   }, [regionId]);
@@ -178,7 +211,13 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
         </div>
       ) : (
         <div className="p-3">
-          <div id={regionId} className="w-full max-w-md mx-auto rounded-xl overflow-hidden" />
+          {starting && (
+            <p className="text-xs text-zinc-400 text-center py-4">Membuka kamera belakang...</p>
+          )}
+          <div
+            id={regionId}
+            className="w-full max-w-md mx-auto min-h-[240px] rounded-xl overflow-hidden bg-zinc-900"
+          />
           <p className="text-[11px] text-zinc-400 text-center mt-2">
             Arahkan garis barcode resi (Code-128 / 1D) atau QR ke kotak bidik di atas. Otomatis tersimpan saat terbaca.
           </p>
