@@ -11,9 +11,11 @@ import {
   CheckCircle2,
   AlertTriangle,
   Info,
+  Camera,
 } from 'lucide-react';
 import { getWibDateIso, type SortirState } from '../../services/sortirStorage';
 import { performCancelScan, performScan } from '../../services/sortirActions';
+import { CameraBarcodeScanner } from './CameraBarcodeScanner';
 
 export interface ScanStationViewProps {
   state: SortirState;
@@ -30,8 +32,12 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
   const [mejaInput, setMejaInput] = useState('1');
   const [cancelInput, setCancelInput] = useState('');
   const [isAutoMode, setIsAutoMode] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const resiRef = useRef<HTMLInputElement>(null);
   const mejaRef = useRef<HTMLInputElement>(null);
@@ -93,6 +99,21 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
       }
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleCameraDetected = async (code: string) => {
+    const pos = parseInt(mejaInput.trim(), 10);
+    if (![1, 2, 3, 4].includes(pos)) {
+      setFeedback({ ok: false, text: 'Nomor meja tidak valid. Masukkan angka 1, 2, 3, atau 4.' });
+      return;
+    }
+    const result = await performScan(stateRef.current, code, pos, 'auto');
+    setFeedback({ ok: result.ok, text: result.message });
+    if (result.ok && result.nextState) {
+      stateRef.current = result.nextState;
+      onStateChange(result.nextState);
+      onNotify(result.message);
     }
   };
 
@@ -198,7 +219,7 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
             </p>
           </form>
 
-          {/* 2. Nomor Meja Input + Auto Toggle */}
+          {/* 2. Nomor Meja Input + Auto Toggle + Kamera HP */}
           <form onSubmit={handleScanSubmit} className="w-full">
             <label
               className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-2 block uppercase tracking-wider"
@@ -206,36 +227,50 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
             >
               Nomor Meja (1 - 4)
             </label>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               <input
                 ref={mejaRef}
                 id="sp-input-meja"
                 type="text"
+                maxLength={2}
                 value={mejaInput}
                 disabled={isAutoMode}
                 onChange={(e) => setMejaInput(e.target.value)}
-                placeholder="1, 2, 3, atau 4..."
+                placeholder="1-4"
                 autoComplete="off"
-                className="flex-1 min-w-0 h-12 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl px-4 text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 disabled:opacity-60 transition-all"
+                className="w-16 shrink-0 h-12 text-center bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl px-2 text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 disabled:opacity-60 transition-all"
               />
               <button
                 type="button"
                 onClick={handleToggleAuto}
-                className={`px-4 h-12 rounded-xl text-sm font-semibold border transition-all cursor-pointer select-none shadow-xs flex items-center gap-1.5 ${
+                className={`flex-1 px-3 h-12 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer select-none shadow-xs flex items-center justify-center gap-1.5 ${
                   isAutoMode
                     ? 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700'
                     : 'bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700'
                 }`}
               >
-                {isAutoMode ? <Lock className="w-4 h-4" /> : <LockOpen className="w-4 h-4" />}
+                {isAutoMode ? <Lock className="w-4 h-4 shrink-0" /> : <LockOpen className="w-4 h-4 shrink-0" />}
                 <span>Auto</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCameraOpen((v) => !v)}
+                className={`flex-1 px-3 h-12 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer select-none shadow-xs flex items-center justify-center gap-1.5 ${
+                  cameraOpen
+                    ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
+                    : 'bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700'
+                }`}
+                title="Scan Barcode / QR menggunakan Kamera HP"
+              >
+                <Camera className="w-4 h-4 shrink-0" />
+                <span>Kamera</span>
               </button>
             </div>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5 flex items-center gap-1">
               <Info className="w-3.5 h-3.5 shrink-0" />
               {isAutoMode
                 ? `Meja ${mejaInput} terkunci otomatis`
-                : 'Ketik atau scan barcode meja: 1, 2, 3, atau 4'}
+                : 'Isi meja 1–4, lalu klik Auto atau Kamera HP'}
             </p>
           </form>
 
@@ -267,6 +302,14 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
             </p>
           </form>
         </div>
+
+        {cameraOpen && (
+          <CameraBarcodeScanner
+            mejaLabel={`Meja ${mejaInput}`}
+            onDetected={handleCameraDetected}
+            onClose={() => setCameraOpen(false)}
+          />
+        )}
 
         {feedback && (
           <div
