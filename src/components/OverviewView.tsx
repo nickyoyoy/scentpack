@@ -70,7 +70,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const gridStroke = isDark ? '#27272a' : '#f4f4f5';
   const axisStroke = isDark ? '#3f3f46' : '#e4e4e7';
   const tickFill = isDark ? '#a1a1aa' : '#71717a';
-  const primaryStroke = isDark ? '#10b981' : '#047857';
+  const primaryStroke = isDark ? '#3b82f6' : '#2563eb';
   const peakFill = isDark ? '#f59e0b' : '#d97706';
   const barMutedFill = isDark ? '#3f3f46' : '#e4e4e7';
   const [chartMode, setChartMode] = useState<ChartMode>('area');
@@ -106,7 +106,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         isPeak,
         diffAvg,
         pctDiffAvg,
-        barColor: isPeak ? '#d97706' : '#047857',
+        barColor: isPeak ? '#d97706' : '#2563eb',
       };
     });
   }, [dailyTotals, avgVolume, mInfo, period]);
@@ -136,7 +136,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 Peak Load
               </span>
             ) : data.volume > 0 ? (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">
                 Normal
               </span>
             ) : (
@@ -157,7 +157,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {avgVolume > 0 && data.volume > 0 && (
               <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-zinc-800">
                 <span className="text-zinc-400">vs Rata-rata ({avgVolume} pkt):</span>
-                <span className={`font-mono font-semibold ${data.diffAvg >= 0 ? 'text-emerald-400' : 'text-zinc-400'}`}>
+                <span className={`font-mono font-semibold ${data.diffAvg >= 0 ? 'text-blue-400' : 'text-zinc-400'}`}>
                   {data.diffAvg >= 0 ? `+${data.diffAvg}` : data.diffAvg} ({data.diffAvg >= 0 ? '+' : ''}{data.pctDiffAvg}%)
                 </span>
               </div>
@@ -179,11 +179,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800 gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <div className="p-1.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
                 <TrendingUp className="w-4 h-4" />
               </div>
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                Tren Volume Pengiriman Harian (1 – {daysInMonth} {mInfo.name} {period.year})
+                Tren Volume Pengiriman Harian (1 â€“ {daysInMonth} {mInfo.name} {period.year})
               </h2>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
@@ -206,7 +206,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 }`}
                 title="Tampilan Kurva Area & Garis"
               >
-                <TrendingUp className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                <TrendingUp className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Area & Tren</span>
               </button>
 
@@ -220,7 +220,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 }`}
                 title="Tampilan Grafik Batang Harian"
               >
-                <BarChart3 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                <BarChart3 className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Batang (Bar)</span>
               </button>
 
@@ -234,7 +234,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 }`}
                 title="Tampilan Kombinasi Batang + Kurva"
               >
-                <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                <Layers className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Kombinasi</span>
               </button>
             </div>
@@ -242,7 +242,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {/* Badges Legend */}
             <div className="hidden lg:flex items-center gap-3 text-xs pl-2 border-l border-zinc-200 dark:border-zinc-700">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-500"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-500"></span>
                 <span className="text-zinc-600 dark:text-zinc-400 text-[11px]">Volume Harian</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -276,7 +276,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
           <div className="bg-zinc-50/70 dark:bg-zinc-800/50 p-2.5 rounded-lg border border-zinc-200/60 dark:border-zinc-800">
             <span className="text-[10px] text-zinc-400 dark:text-zinc-500 block font-medium">HARI AKTIF PENGIRIMAN</span>
-            <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 text-sm tabular-nums">
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 text-sm tabular-nums">
               {activeDaysCount} <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">dari {daysInMonth} hari</span>
             </span>
           </div>
@@ -288,7 +288,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {chartMode === 'area' ? (
               <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="emeraldAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="blueAreaGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={primaryStroke} stopOpacity={0.25} />
                     <stop offset="95%" stopColor={primaryStroke} stopOpacity={0.01} />
                   </linearGradient>
@@ -322,7 +322,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   stroke={primaryStroke} 
                   strokeWidth={2.5}
                   fillOpacity={1} 
-                  fill="url(#emeraldAreaGradient)"
+                  fill="url(#blueAreaGradient)"
                   activeDot={{ r: 6, fill: primaryStroke, stroke: isDark ? '#18181b' : '#ffffff', strokeWidth: 2 }}
                 />
               </AreaChart>
@@ -376,7 +376,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             ) : (
               <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="emeraldComboGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="blueComboGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={primaryStroke} stopOpacity={0.18} />
                     <stop offset="95%" stopColor={primaryStroke} stopOpacity={0.01} />
                   </linearGradient>
@@ -416,7 +416,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   stroke={primaryStroke} 
                   strokeWidth={2.5}
                   fillOpacity={1} 
-                  fill="url(#emeraldComboGradient)"
+                  fill="url(#blueComboGradient)"
                   activeDot={{ r: 6, fill: primaryStroke, stroke: isDark ? '#18181b' : '#ffffff', strokeWidth: 2 }}
                 />
               </ComposedChart>
@@ -427,7 +427,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Caption footer */}
         <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 pt-3 border-t border-zinc-100 dark:border-zinc-800 mt-2">
           <span>Arahkan kursor ke titik grafik untuk rincian tanggal spesifik</span>
-          <span className="font-mono text-zinc-500 dark:text-zinc-400">Periode: 1 – {daysInMonth} {mInfo.name} {period.year}</span>
+          <span className="font-mono text-zinc-500 dark:text-zinc-400">Periode: 1 â€“ {daysInMonth} {mInfo.name} {period.year}</span>
         </div>
 
       </div>
@@ -440,7 +440,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 mb-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
-                <PieChart className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <PieChart className="w-4 h-4 text-blue-700 dark:text-blue-400" />
                 Distribusi Volume Ekspedisi
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -452,7 +452,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectTab('ekspedisi')}
-              className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 flex items-center gap-0.5 cursor-pointer shrink-0"
+              className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 flex items-center gap-0.5 cursor-pointer shrink-0"
             >
               Lihat 18 Kurir <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
@@ -512,19 +512,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 mb-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <Users className="w-4 h-4 text-blue-700 dark:text-blue-400" />
                 {isNovOrLater ? 'Kinerja Tim Packing (7 Inti + 5 Backup)' : 'Kinerja Tim & Leader Backup'}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {isNovOrLater
-                  ? '7 staff inti reguler (termasuk Hambali Team Leader) • 5 staff backup (Fariz, Lola, Mitha, Suwandi, Vina)'
-                  : '4 staff inti seimbang (~22-23%) • Hambali aktif sebagai Team Leader cadangan'}
+                  ? '7 staff inti reguler (termasuk Hambali Team Leader) â€¢ 5 staff backup (Fariz, Lola, Mitha, Suwandi, Vina)'
+                  : '4 staff inti seimbang (~22-23%) â€¢ Hambali aktif sebagai Team Leader cadangan'}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onSelectTab('staff')}
-              className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 flex items-center gap-0.5 cursor-pointer shrink-0"
+              className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 flex items-center gap-0.5 cursor-pointer shrink-0"
             >
               Detail Staff <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
@@ -550,7 +550,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       <div className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${
                         isTeamLeader 
                           ? 'bg-amber-200 text-amber-900 dark:bg-amber-900/70 dark:text-amber-200' 
-                          : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/80 dark:text-emerald-300'
+                          : 'bg-blue-100 text-blue-900 dark:bg-blue-950/80 dark:text-blue-300'
                       }`}>
                         {s.avatar}
                       </div>
@@ -563,7 +563,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             </span>
                           ) : isTeamLeader ? (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200 font-medium">
-                              Team Leader • Staff Inti
+                              Team Leader â€¢ Staff Inti
                             </span>
                           ) : isBackup ? (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-medium">
@@ -577,8 +577,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </div>
                         <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
                           {isBackup 
-                            ? `Aktif Backup: ${s.daysActive} hari • ${s.daysOff} hari Standby/SOP` 
-                            : `Hadir: ${s.daysActive} hari • Off (0): ${s.daysOff} hari`}
+                            ? `Aktif Backup: ${s.daysActive} hari â€¢ ${s.daysOff} hari Standby/SOP` 
+                            : `Hadir: ${s.daysActive} hari â€¢ Off (0): ${s.daysOff} hari`}
                         </div>
                       </div>
                     </div>
@@ -588,14 +588,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         {s.total.toLocaleString('id-ID')}
                       </div>
                       <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                        {share}% • avg {s.activeDailyAvg} pkt/hr
+                        {share}% â€¢ avg {s.activeDailyAvg} pkt/hr
                       </div>
                     </div>
                   </div>
 
                   <div className="w-full bg-white dark:bg-zinc-900 rounded-full h-1.5 overflow-hidden border border-zinc-200/50 dark:border-zinc-700/60">
                     <div 
-                      className={`h-1.5 rounded-full ${isBackup ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-500'}`}
+                      className={`h-1.5 rounded-full ${isBackup ? 'bg-amber-500' : 'bg-blue-600 dark:bg-blue-500'}`}
                       style={{ width: `${share}%` }}
                     />
                   </div>

@@ -55,7 +55,7 @@ export const EkspedisiView: React.FC<EkspedisiViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 shadow-2xs">
         <div>
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-            <Truck className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+            <Truck className="w-5 h-5 text-blue-700 dark:text-blue-400" />
             Monitoring {couriersData.length} Layanan Logistik & Kurir
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
@@ -81,7 +81,7 @@ export const EkspedisiView: React.FC<EkspedisiViewProps> = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Cari ekspedisi (JNE, SPX, Paxel...)"
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
           />
         </div>
 
@@ -203,7 +203,7 @@ export const EkspedisiView: React.FC<EkspedisiViewProps> = ({
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[10px] text-zinc-400 dark:text-zinc-500 mb-1">
                   <span>
-                    Aktivitas 1 – {daysInMonth} {mInfo.short}
+                    Aktivitas 1 â€“ {daysInMonth} {mInfo.short}
                   </span>
                   <span>
                     {isZero
@@ -222,7 +222,7 @@ export const EkspedisiView: React.FC<EkspedisiViewProps> = ({
                         style={{ height: `${val > 0 ? sparkHeight : 10}%` }}
                         className={`flex-1 rounded-xs transition-colors ${
                           val > 0
-                            ? 'bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400'
+                            ? 'bg-blue-600 dark:bg-blue-500 hover:bg-blue-500 dark:hover:bg-blue-400'
                             : 'bg-zinc-200 dark:bg-zinc-700'
                         }`}
                       />

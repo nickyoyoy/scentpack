@@ -77,7 +77,7 @@ export const SopModal: React.FC<SopModalProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg shadow-2xs transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-600 rounded-lg shadow-2xs transition-colors cursor-pointer"
           >
             Saya Paham & Siap Terapkan
           </button>
@@ -131,7 +131,7 @@ export const SopContent: React.FC = () => {
             <li>Salah satu staff mengalami kendala darurat sakit di tengah jam kerja.</li>
           </ul>
           <p>
-            Maka Hambali <strong>wajib turun tangan langsung mengisi meja packing</strong> dan mengambil porsi hingga 300–500 paket agar SLA pesanan tidak terlambat.
+            Maka Hambali <strong>wajib turun tangan langsung mengisi meja packing</strong> dan mengambil porsi hingga 300â€“500 paket agar SLA pesanan tidak terlambat.
           </p>
         </div>
       </div>
@@ -139,7 +139,7 @@ export const SopContent: React.FC = () => {
       {/* 2. Pembagian Kuota Packing */}
       <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-2">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-          <Users className="w-4 h-4 text-emerald-800" />
+          <Users className="w-4 h-4 text-blue-800" />
           SOP 02: Pembagian Kuota Packing & Target Kecepatan
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
@@ -167,7 +167,7 @@ export const SopContent: React.FC = () => {
       {/* 3. Cut-Off Time Ekspedisi */}
       <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-2">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-          <Truck className="w-4 h-4 text-emerald-800" />
+          <Truck className="w-4 h-4 text-blue-800" />
           SOP 03: Jadwal Cut-Off Time & Serah Terima Ekspedisi
         </h3>
         <div className="overflow-x-auto pt-1">
@@ -184,7 +184,7 @@ export const SopContent: React.FC = () => {
               <tr>
                 <td className="p-2 font-semibold text-zinc-900">Kurir Reguler</td>
                 <td className="p-2">JNE, SPX, JNT, AnterAja, SiCepat</td>
-                <td className="p-2 font-mono text-emerald-700">Pukul 16:00 WIB</td>
+                <td className="p-2 font-mono text-blue-700">Pukul 16:00 WIB</td>
                 <td className="p-2 text-zinc-600">Pukul 16:30 - 17:30 WIB (Truk Logistik)</td>
               </tr>
               <tr>
@@ -207,7 +207,7 @@ export const SopContent: React.FC = () => {
       {/* 4. Rekonsiliasi & Validasi Malam */}
       <div className="bg-white border border-zinc-200 rounded-xl p-4 space-y-2">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-          <FileCheck2 className="w-4 h-4 text-emerald-800" />
+          <FileCheck2 className="w-4 h-4 text-blue-800" />
           SOP 04: Rekonsiliasi Malam & Validasi "Zero Discrepancy"
         </h3>
         <p className="text-zinc-600 leading-relaxed text-xs">
@@ -215,28 +215,28 @@ export const SopContent: React.FC = () => {
         </p>
         <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 space-y-1.5 text-xs text-zinc-700">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>Driver wajib menandatangani lembar manifest serah terima fisik kurir.</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>Team Leader menghitung total paket yang diselesaikan tiap staff dan menjumlahkan seluruh kurir.</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <strong className="text-zinc-900">Total Pengiriman Kurir HARUS SAMA 100% dengan Total Output Staff.</strong>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>Jika terdapat selisih paket tertinggal atau salah scan resi, wajib diselesaikan sebelum data diinput ke dashboard.</span>
           </div>
         </div>
       </div>
 
       {/* 5. Interactive Daily Operational Checklist */}
-      <div className="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4">
-        <h3 className="text-sm font-bold text-emerald-950 flex items-center gap-2 mb-2">
-          <ClipboardCheck className="w-4 h-4 text-emerald-800" />
+      <div className="bg-blue-50/50 border border-blue-200 rounded-xl p-4">
+        <h3 className="text-sm font-bold text-blue-950 flex items-center gap-2 mb-2">
+          <ClipboardCheck className="w-4 h-4 text-blue-800" />
           Checklist Operasional Harian Gudang (Klik untuk Checklist)
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 text-xs">
@@ -251,10 +251,10 @@ export const SopContent: React.FC = () => {
             <div 
               key={item.key}
               onClick={() => toggleCheck(item.key)}
-              className="flex items-start gap-2 p-2 bg-white rounded-lg border border-emerald-200/70 cursor-pointer hover:bg-emerald-50/50 transition-colors"
+              className="flex items-start gap-2 p-2 bg-white rounded-lg border border-blue-200/70 cursor-pointer hover:bg-blue-50/50 transition-colors"
             >
               {checklist[item.key] ? (
-                <CheckSquare className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                <CheckSquare className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
               ) : (
                 <Square className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" />
               )}

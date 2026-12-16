@@ -69,7 +69,7 @@ export const Navigation: React.FC<NavigationProps> = ({
         onClick={() => onTabChange(tab.id)}
         className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
           isActive
-            ? 'bg-emerald-700 text-white dark:bg-emerald-600 shadow-xs'
+            ? 'bg-blue-700 text-white dark:bg-blue-600 shadow-xs'
             : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
         }`}
       >
@@ -102,7 +102,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             <div className="text-sm font-bold text-zinc-900 dark:text-zinc-50 leading-tight">
               ScentPack
             </div>
-            <div className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+            <div className="text-[10px] font-medium text-blue-700 dark:text-blue-400">
               Sortir &amp; Fulfillment
             </div>
           </div>
@@ -155,7 +155,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                   onClick={() => onTabChange(tab.id)}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-emerald-700 text-white shadow-xs'
+                      ? 'bg-blue-700 text-white shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                   }`}
                 >

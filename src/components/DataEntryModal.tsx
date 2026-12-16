@@ -143,14 +143,14 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
           {/* Date Selector */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-xl border border-zinc-200 dark:border-zinc-700">
             <div className="flex items-center gap-3">
-              <Calendar className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              <Calendar className="w-4 h-4 text-blue-700 dark:text-blue-400" />
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                 Pilih Tanggal:
               </label>
               <select
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(parseInt(e.target.value, 10))}
-                className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 cursor-pointer"
+                className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-700/20 focus:border-blue-700 cursor-pointer"
               >
                 {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>
@@ -161,7 +161,7 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
             </div>
             <div className="text-[11px] text-zinc-500 flex items-center gap-1.5">
               <span>Data tersimpan saat ini:</span>
-              <strong className="text-emerald-800 font-mono font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              <strong className="text-blue-800 font-mono font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                 {totalEkspedisi.toLocaleString('id-ID')} paket
               </strong>
               {totalEkspedisi > 0 && (
@@ -178,10 +178,10 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
                 <h3 className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                  <Truck className="w-4 h-4 text-emerald-800" />
+                  <Truck className="w-4 h-4 text-blue-800" />
                   1. Ekspedisi / Kurir
                 </h3>
-                <span className="font-mono text-xs font-semibold text-emerald-800">
+                <span className="font-mono text-xs font-semibold text-blue-800">
                   Subtotal: {totalEkspedisi} pkt
                 </span>
               </div>
@@ -199,7 +199,7 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
                       value={courierInputs[c.id] || ''}
                       onChange={(e) => handleCourierChange(c.id, e.target.value)}
                       placeholder="0"
-                      className="w-24 text-right px-2.5 py-1 font-mono text-xs border border-zinc-300 rounded-md focus:outline-none focus:ring-1 focus:ring-emerald-700 focus:border-emerald-700"
+                      className="w-24 text-right px-2.5 py-1 font-mono text-xs border border-zinc-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-700 focus:border-blue-700"
                     />
                   </div>
                 ))}
@@ -210,10 +210,10 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
                 <h3 className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-emerald-800" />
+                  <Users className="w-4 h-4 text-blue-800" />
                   2. Output Staff Packing
                 </h3>
-                <span className="font-mono text-xs font-semibold text-emerald-800">
+                <span className="font-mono text-xs font-semibold text-blue-800">
                   Subtotal: {totalStaff} pkt
                 </span>
               </div>
@@ -255,7 +255,7 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
                       value={staffInputs[s.id] || ''}
                       onChange={(e) => handleStaffChange(s.id, e.target.value)}
                       placeholder="0"
-                      className="w-24 text-right px-2.5 py-1 font-mono text-xs border border-zinc-300 rounded-md focus:outline-none focus:ring-1 focus:ring-emerald-700 focus:border-emerald-700 bg-white"
+                      className="w-24 text-right px-2.5 py-1 font-mono text-xs border border-zinc-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-700 focus:border-blue-700 bg-white"
                     />
                   </div>
                   );
@@ -272,14 +272,14 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
           {/* Validation Banner */}
           <div className={`p-4 rounded-xl border flex items-center justify-between text-xs transition-colors ${
             isBalanced 
-              ? 'bg-emerald-50 border-emerald-300 text-emerald-900' 
+              ? 'bg-blue-50 border-blue-300 text-blue-900' 
               : totalEkspedisi === 0 && totalStaff === 0
               ? 'bg-zinc-100 border-zinc-200 text-zinc-600'
               : 'bg-rose-50 border-rose-300 text-rose-900'
           }`}>
             <div className="flex items-center gap-2">
               {isBalanced ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0" />
               ) : (
                 <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
               )}
@@ -298,7 +298,7 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
             </div>
 
             <div className="font-mono font-bold text-sm">
-              {difference === 0 ? '✓ 0 Selisih' : `${difference > 0 ? '+' : ''}${difference}`}
+              {difference === 0 ? 'âœ“ 0 Selisih' : `${difference > 0 ? '+' : ''}${difference}`}
             </div>
           </div>
 
@@ -313,7 +313,7 @@ export const DataEntryModal: React.FC<DataEntryModalProps> = ({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-700 rounded-lg shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-800 hover:bg-blue-700 rounded-lg shadow-2xs transition-colors cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>Simpan Data Tanggal {selectedDay}</span>

@@ -46,7 +46,7 @@ export const KpiMetrics: React.FC<KpiMetricsProps> = ({
           <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Total Pengiriman
           </span>
-          <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+          <div className="p-1.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
             <Package className="w-3.5 h-3.5" />
           </div>
         </div>
@@ -101,7 +101,7 @@ export const KpiMetrics: React.FC<KpiMetricsProps> = ({
           <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Kurir Terbanyak
           </span>
-          <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+          <div className="p-1.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
             <Truck className="w-3.5 h-3.5" />
           </div>
         </div>

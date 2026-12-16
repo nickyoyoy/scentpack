@@ -739,7 +739,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900/50 dark:selection:text-emerald-200 transition-colors md:pl-[60px]">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/50 dark:selection:text-blue-200 transition-colors md:pl-[60px]">
       
       {/* 1. Hover-Expand Sidebar (Desktop) & Tab Strip (Mobile) */}
       <Navigation 
@@ -894,13 +894,13 @@ export const App: React.FC = () => {
 
       {/* 4. Subtle Footer */}
       <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-4 mt-12 text-center text-xs text-zinc-400 dark:text-zinc-500 transition-colors">
-        <p>ScentPack • SCENTPLUS Fulfillment & Ekspedisi Analytics • Multi-Bulan & Multi-Tahun</p>
+        <p>ScentPack â€¢ SCENTPLUS Fulfillment & Ekspedisi Analytics â€¢ Multi-Bulan & Multi-Tahun</p>
       </footer>
 
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-zinc-900 text-white text-xs font-medium rounded-xl shadow-lg border border-zinc-700 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

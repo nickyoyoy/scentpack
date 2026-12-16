@@ -56,7 +56,7 @@ type StaffChartMode = 'area' | 'bar' | 'compare';
 
 const STAFF_COLORS: Record<string, string> = {
   bagir: '#0d9488',   // Teal
-  dina: '#047857',    // Emerald
+  dina: '#2563eb',    // blue
   dodi: '#2563eb',    // Blue
   hambali: '#d97706', // Amber
   jihan: '#0284c7',   // Sky Blue
@@ -148,7 +148,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
           <div className="bg-zinc-900 text-white p-3 rounded-xl shadow-xl border border-zinc-700/80 text-xs min-w-[230px] pointer-events-none">
             <div className="flex items-center justify-between border-b border-zinc-700 pb-1.5 mb-2 font-semibold text-zinc-200">
               <span>{data.fullLabel}</span>
-              <span className="font-mono text-emerald-400 font-bold">{totalDay.toLocaleString('id-ID')} pkt</span>
+              <span className="font-mono text-blue-400 font-bold">{totalDay.toLocaleString('id-ID')} pkt</span>
             </div>
             <div className="space-y-1.5">
               {staffData.map(s => {
@@ -159,7 +159,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                   <div 
                     key={s.id} 
                     className={`flex items-center justify-between text-xs px-1.5 py-0.5 rounded ${
-                      isSelected ? 'bg-zinc-800 ring-1 ring-emerald-500/50' : ''
+                      isSelected ? 'bg-zinc-800 ring-1 ring-blue-500/50' : ''
                     }`}
                   >
                     <span className="flex items-center gap-1.5 text-zinc-300">
@@ -197,7 +197,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                 Puncak Output
               </span>
             ) : (
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30">
                 Hadir Bekerja
               </span>
             )}
@@ -214,7 +214,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
             {!isOff && activeStaff && activeStaff.activeDailyAvg > 0 && (
               <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-zinc-800">
                 <span className="text-zinc-400">vs Avg Hadir ({activeStaff.activeDailyAvg} pkt):</span>
-                <span className={`font-mono font-semibold ${data.volume >= activeStaff.activeDailyAvg ? 'text-emerald-400' : 'text-zinc-400'}`}>
+                <span className={`font-mono font-semibold ${data.volume >= activeStaff.activeDailyAvg ? 'text-blue-400' : 'text-zinc-400'}`}>
                   {data.volume >= activeStaff.activeDailyAvg ? `+${data.volume - activeStaff.activeDailyAvg}` : data.volume - activeStaff.activeDailyAvg} pkt
                 </span>
               </div>
@@ -231,8 +231,8 @@ export const StaffView: React.FC<StaffViewProps> = ({
       ? '#f59e0b'
       : '#d97706'
     : isDark
-      ? '#10b981'
-      : '#047857';
+      ? '#3b82f6'
+      : '#2563eb';
 
   return (
     <div className="space-y-6">
@@ -241,11 +241,11 @@ export const StaffView: React.FC<StaffViewProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 shadow-2xs">
         <div>
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-            <Users className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+            <Users className="w-5 h-5 text-blue-700 dark:text-blue-400" />
             Produktivitas & Distribusi Beban Kerja Staff Packing
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
-            Total Output Staff: <strong className="text-zinc-900 dark:text-zinc-100">{activeTotalRef.toLocaleString('id-ID')} paket</strong> • Angka <strong className="text-zinc-800 dark:text-zinc-200">0 dihitung "Off / Libur Shift"</strong>.
+            Total Output Staff: <strong className="text-zinc-900 dark:text-zinc-100">{activeTotalRef.toLocaleString('id-ID')} paket</strong> â€¢ Angka <strong className="text-zinc-800 dark:text-zinc-200">0 dihitung "Off / Libur Shift"</strong>.
           </p>
         </div>
 
@@ -258,7 +258,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
               type="button"
               onClick={() => setIncludeLeader(!includeLeader)}
               className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${includeLeader
-                  ? 'bg-emerald-700 text-white shadow-2xs'
+                  ? 'bg-blue-700 text-white shadow-2xs'
                   : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700'
                 }`}
             >
@@ -273,7 +273,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
               type="button"
               onClick={() => setIncludeLeader(!includeLeader)}
               className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${includeLeader
-                  ? 'bg-emerald-700 text-white shadow-2xs'
+                  ? 'bg-blue-700 text-white shadow-2xs'
                   : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700'
                 }`}
             >
@@ -285,16 +285,16 @@ export const StaffView: React.FC<StaffViewProps> = ({
 
       {/* Smart Auto-Distribute Banner: When Ekspedisi has volume but Staff is empty */}
       {totalVolume > 0 && totalStaffVolume === 0 && (
-        <div className="bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 dark:border-emerald-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="bg-blue-50 dark:bg-blue-950/40 border-2 border-blue-400 dark:border-blue-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-emerald-700 text-white shrink-0 mt-0.5">
+            <div className="p-2 rounded-lg bg-blue-700 text-white shrink-0 mt-0.5">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-emerald-950 dark:text-emerald-100">
+              <h4 className="text-sm font-bold text-blue-950 dark:text-blue-100">
                 Data Ekspedisi ({totalVolume.toLocaleString('id-ID')} Paket) Terdeteksi, Tetapi Catatan Staff Masih 0
               </h4>
-              <p className="text-xs text-emerald-800 dark:text-emerald-300 mt-0.5 leading-relaxed">
+              <p className="text-xs text-blue-800 dark:text-blue-300 mt-0.5 leading-relaxed">
                 {isNovOrLater
                   ? `File yang Anda upload berisi ${totalVolume.toLocaleString('id-ID')} paket kurir, tetapi tidak menyertakan sheet Staff. Klik tombol di sebelah kanan untuk membagi rata kuota harian ke 7 Staff Inti (Bagir, Dina, Dodi, Hambali, Wawan, Windi, Wirid).`
                   : `File yang Anda upload berisi ${totalVolume.toLocaleString('id-ID')} paket kurir, tetapi tidak menyertakan sheet Staff. Sesuai SOP 02, klik tombol di sebelah kanan untuk membagi rata kuota harian ke 4 Staff Inti (Dina, Jihan, Wawan, Windi).`}
@@ -304,7 +304,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
           <button
             type="button"
             onClick={onAutoDistributeStaff}
-            className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs rounded-lg shadow-sm whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white font-semibold text-xs rounded-lg shadow-sm whitespace-nowrap shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>Distribusikan Beban ke {isNovOrLater ? '7' : '4'} Staff (SOP)</span>
@@ -342,10 +342,10 @@ export const StaffView: React.FC<StaffViewProps> = ({
       {/* Staff Selection Instructions */}
       <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 px-1">
         <span className="flex items-center gap-1.5">
-          <Filter className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+          <Filter className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
           <span>Pilih salah satu kartu staff di bawah untuk melihat <strong>Grafik & Detail Analisis Kinerjanya</strong>:</span>
         </span>
-        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+        <span className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">
           Staff Terpilih: <strong>{activeStaff?.name}</strong>
         </span>
       </div>
@@ -363,21 +363,21 @@ export const StaffView: React.FC<StaffViewProps> = ({
               key={staff.id}
               onClick={() => setSelectedStaffId(staff.id)}
               className={`bg-white dark:bg-zinc-900 rounded-xl border p-3.5 shadow-2xs transition-all cursor-pointer relative ${isSelected
-                  ? 'ring-2 ring-emerald-700 dark:ring-emerald-500 border-emerald-700 dark:border-emerald-500 bg-emerald-50/20 dark:bg-emerald-950/30 shadow-xs'
+                  ? 'ring-2 ring-blue-700 dark:ring-blue-500 border-blue-700 dark:border-blue-500 bg-blue-50/20 dark:bg-blue-950/30 shadow-xs'
                   : isTeamLeader
                     ? 'border-amber-200 dark:border-amber-800/60 bg-amber-50/20 dark:bg-amber-950/20 hover:border-amber-300 dark:hover:border-amber-700'
                     : 'border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
                 }`}
             >
               {isSelected && (
-                <span className="absolute -top-2 right-3 px-1.5 py-0.5 bg-emerald-700 text-white text-[9px] font-bold rounded-full">
+                <span className="absolute -top-2 right-3 px-1.5 py-0.5 bg-blue-700 text-white text-[9px] font-bold rounded-full">
                   Dipilih
                 </span>
               )}
 
               <div className="flex items-start justify-between mb-2.5">
                 <div className="flex items-center gap-2">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${isTeamLeader ? 'bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800' : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${isTeamLeader ? 'bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800' : 'bg-blue-100 dark:bg-blue-950/70 text-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
                     }`}>
                     {staff.avatar}
                   </div>
@@ -411,7 +411,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
               <div className="grid grid-cols-2 gap-1.5 py-2 border-y border-zinc-100 dark:border-zinc-800 text-[11px]">
                 <div>
                   <span className="text-[9px] text-zinc-400 dark:text-zinc-500 block">Hadir</span>
-                  <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold tabular-nums">
+                  <span className="font-mono text-blue-700 dark:text-blue-400 font-bold tabular-nums">
                     {staff.daysActive} hr
                   </span>
                 </div>
@@ -440,19 +440,19 @@ export const StaffView: React.FC<StaffViewProps> = ({
           {/* Header Inspector */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4 gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+              <div className="w-10 h-10 rounded-lg bg-blue-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
                 {activeStaff.avatar}
               </div>
               <div>
                 <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2 flex-wrap">
                   Grafik Analisis Kinerja: {activeStaff.name}
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${activeStaff.isLeadBackup ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300' : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-300'
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${activeStaff.isLeadBackup ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300' : 'bg-blue-100 dark:bg-blue-950/70 text-blue-900 dark:text-blue-300'
                     }`}>
                     {activeStaff.role}
                   </span>
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
-                  Total Kontribusi: <strong className="text-zinc-900 dark:text-zinc-100">{activeStaff.total.toLocaleString('id-ID')} paket</strong> {activeTotalRef > 0 ? `(${((activeStaff.total / activeTotalRef) * 100).toFixed(1)}% dari total tim)` : ''} • Rata-rata: <strong>{activeStaff.activeDailyAvg} pkt/hari hadir</strong>
+                  Total Kontribusi: <strong className="text-zinc-900 dark:text-zinc-100">{activeStaff.total.toLocaleString('id-ID')} paket</strong> {activeTotalRef > 0 ? `(${((activeStaff.total / activeTotalRef) * 100).toFixed(1)}% dari total tim)` : ''} â€¢ Rata-rata: <strong>{activeStaff.activeDailyAvg} pkt/hari hadir</strong>
                 </p>
               </div>
             </div>
@@ -469,7 +469,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                 }`}
                 title="Tampilan Kurva Area Individu"
               >
-                <TrendingUp className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                <TrendingUp className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Area & Tren</span>
               </button>
 
@@ -483,7 +483,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                 }`}
                 title="Tampilan Batang Individu"
               >
-                <BarChart3 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                <BarChart3 className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Batang (Bar)</span>
               </button>
 
@@ -497,7 +497,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                 }`}
                 title={`Komparasi Beban Semua ${staffData.length} Staff`}
               >
-                <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                <Layers className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Komparasi {staffData.length} Tim</span>
               </button>
             </div>
@@ -513,7 +513,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
             </div>
             <div className="bg-zinc-50/70 dark:bg-zinc-800/50 p-2.5 rounded-lg border border-zinc-200/60 dark:border-zinc-800">
               <span className="text-[10px] text-zinc-400 dark:text-zinc-500 block font-medium">HARI AKTIF KERJA</span>
-              <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm tabular-nums">
+              <span className="font-mono font-bold text-blue-700 dark:text-blue-400 text-sm tabular-nums">
                 {activeStaff.daysActive} <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">hari</span>
               </span>
             </div>
@@ -699,7 +699,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
           {/* Daily Table Matrix View for this staff */}
           <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
             <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-2">
-              Rincian Tanggal Kerja {activeStaff.name} (1 – {daysInMonth} {mInfo.name}):
+              Rincian Tanggal Kerja {activeStaff.name} (1 â€“ {daysInMonth} {mInfo.name}):
             </span>
             <div className="grid grid-cols-7 sm:grid-cols-11 md:grid-cols-16 lg:grid-cols-31 gap-1">
               {activeStaff.daily.slice(0, daysInMonth).map((val, idx) => {
@@ -712,7 +712,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                         ? 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-600'
                         : activeStaff.isLeadBackup
                           ? 'bg-amber-50/70 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 font-bold'
-                          : 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-300 font-bold'
+                          : 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800/60 text-blue-900 dark:text-blue-300 font-bold'
                       }`}
                   >
                     <div className="text-[8px] text-zinc-400 dark:text-zinc-500 font-sans">{idx + 1}</div>
@@ -730,7 +730,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-5 shadow-2xs">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+            <Calendar className="w-4 h-4 text-blue-700 dark:text-blue-400" />
             Tabel Komparasi Efisiensi Staff
           </h3>
           {selectedStaffId && (
@@ -768,14 +768,14 @@ export const StaffView: React.FC<StaffViewProps> = ({
                   <tr
                     key={s.id}
                     onClick={() => setSelectedStaffId(s.id)}
-                    className={`cursor-pointer transition-colors ${isSelected ? 'bg-emerald-50/70 dark:bg-emerald-950/35 font-medium' : 'hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50'
+                    className={`cursor-pointer transition-colors ${isSelected ? 'bg-blue-50/70 dark:bg-blue-950/35 font-medium' : 'hover:bg-zinc-50/80 dark:hover:bg-zinc-800/50'
                       }`}
                   >
                     <td className="py-2.5 px-3 font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-full ${s.isLeadBackup ? 'bg-amber-500' : 'bg-emerald-600'}`} />
+                      <span className={`w-2 h-2 rounded-full ${s.isLeadBackup ? 'bg-amber-500' : 'bg-blue-600'}`} />
                       {s.name}
                       {isSelected && (
-                        <span className="text-[9px] px-1 py-0.5 bg-emerald-700 text-white rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-blue-700 text-white rounded">
                           Aktif
                         </span>
                       )}
@@ -783,7 +783,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                     <td className="py-2.5 px-3 text-zinc-500 dark:text-zinc-400">
                       {s.role}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
+                    <td className="py-2.5 px-3 text-right font-mono text-blue-700 dark:text-blue-400 font-semibold">
                       {s.daysActive} hr
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono text-zinc-400 dark:text-zinc-500">
@@ -810,7 +810,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                 <td colSpan={6} className="py-2.5 px-3 text-right uppercase text-[11px] tracking-wider text-zinc-600 dark:text-zinc-400">
                   Total Terpenuhi:
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono font-bold text-sm text-emerald-800 dark:text-emerald-400">
+                <td className="py-2.5 px-3 text-right font-mono font-bold text-sm text-blue-800 dark:text-blue-400">
                   {activeTotalRef.toLocaleString('id-ID')}
                 </td>
                 <td className="py-2.5 px-3 text-right font-mono">

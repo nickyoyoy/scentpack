@@ -59,7 +59,7 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
             onClick={() => setActiveMatrix('EXPEDITION')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               activeMatrix === 'EXPEDITION'
-                ? 'bg-emerald-800 dark:bg-emerald-700 text-white shadow-2xs'
+                ? 'bg-blue-800 dark:bg-blue-700 text-white shadow-2xs'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
             }`}
           >
@@ -72,7 +72,7 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
             onClick={() => setActiveMatrix('STAFF')}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               activeMatrix === 'STAFF'
-                ? 'bg-emerald-800 dark:bg-emerald-700 text-white shadow-2xs'
+                ? 'bg-blue-800 dark:bg-blue-700 text-white shadow-2xs'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
             }`}
           >
@@ -87,10 +87,10 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
           </span>
           <div className="flex items-center space-x-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg text-xs">
             {[
-              { id: 'ALL' as const, label: `1 – ${daysInMonth} ${mInfo.short} (Penuh)` },
-              { id: '1-10' as const, label: `1 – 10 ${mInfo.short}` },
-              { id: '11-20' as const, label: `11 – 20 ${mInfo.short}` },
-              { id: '21-31' as const, label: `21 – ${daysInMonth} ${mInfo.short}` },
+              { id: 'ALL' as const, label: `1 â€“ ${daysInMonth} ${mInfo.short} (Penuh)` },
+              { id: '1-10' as const, label: `1 â€“ 10 ${mInfo.short}` },
+              { id: '11-20' as const, label: `11 â€“ 20 ${mInfo.short}` },
+              { id: '21-31' as const, label: `21 â€“ ${daysInMonth} ${mInfo.short}` },
             ].map((rng) => (
               <button
                 key={rng.id}
@@ -113,17 +113,17 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto max-h-[640px] relative">
           <table className="w-full text-xs border-collapse tabular-nums">
-            <thead className="bg-[#1b4332] text-white sticky top-0 z-20">
+            <thead className="bg-[#1e3a8a] text-white sticky top-0 z-20">
               <tr>
                 <th
                   scope="col"
-                  className="py-2.5 px-2 text-center border border-emerald-800/60 w-10 font-bold sticky left-0 bg-[#1b4332] z-30"
+                  className="py-2.5 px-2 text-center border border-blue-800/60 w-10 font-bold sticky left-0 bg-[#1e3a8a] z-30"
                 >
                   No
                 </th>
                 <th
                   scope="col"
-                  className="py-2.5 px-3 text-left border border-emerald-800/60 min-w-[150px] font-bold sticky left-10 bg-[#1b4332] z-30"
+                  className="py-2.5 px-3 text-left border border-blue-800/60 min-w-[150px] font-bold sticky left-10 bg-[#1e3a8a] z-30"
                 >
                   {activeMatrix === 'EXPEDITION' ? 'Nama Ekspedisi' : 'Nama Staff'}
                 </th>
@@ -132,7 +132,7 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
                   <th
                     key={d}
                     scope="col"
-                    className="py-2.5 px-2 text-center border border-emerald-800/60 min-w-[55px] font-medium"
+                    className="py-2.5 px-2 text-center border border-blue-800/60 min-w-[55px] font-medium"
                   >
                     {d + 1} {mInfo.short}
                   </th>
@@ -140,7 +140,7 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
 
                 <th
                   scope="col"
-                  className="py-2.5 px-3 text-right border border-emerald-800/60 min-w-[75px] font-bold bg-[#143427] sticky right-0 z-20"
+                  className="py-2.5 px-3 text-right border border-blue-800/60 min-w-[75px] font-bold bg-[#172554] sticky right-0 z-20"
                 >
                   TOTAL
                 </th>
@@ -205,7 +205,7 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
                             isZero
                               ? 'text-zinc-300 dark:text-zinc-700 font-light'
                               : val >= 300
-                                ? 'text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50/70 dark:bg-emerald-950/40'
+                                ? 'text-blue-800 dark:text-blue-300 font-bold bg-blue-50/70 dark:bg-blue-950/40'
                                 : 'text-zinc-800 dark:text-zinc-200'
                           }`}
                           title={`${row.name} - ${d + 1} ${mInfo.name}: ${
@@ -225,11 +225,11 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
               })}
             </tbody>
 
-            <tfoot className="bg-[#1b4332] text-white font-bold sticky bottom-0 z-20">
+            <tfoot className="bg-[#1e3a8a] text-white font-bold sticky bottom-0 z-20">
               <tr>
                 <td
                   colSpan={2}
-                  className="py-3 px-3 text-center border border-emerald-800 tracking-wider text-xs sticky left-0 bg-[#1b4332] z-30"
+                  className="py-3 px-3 text-center border border-blue-800 tracking-wider text-xs sticky left-0 bg-[#1e3a8a] z-30"
                 >
                   TOTAL
                 </td>
@@ -239,14 +239,14 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
                   return (
                     <td
                       key={d}
-                      className="py-3 px-1 text-center border border-emerald-800 font-mono text-xs"
+                      className="py-3 px-1 text-center border border-blue-800 font-mono text-xs"
                     >
                       {dayTotal.toLocaleString('id-ID')}
                     </td>
                   );
                 })}
 
-                <td className="py-3 px-3 text-right border border-emerald-800 font-mono text-sm bg-[#143427] text-emerald-200 sticky right-0 z-20">
+                <td className="py-3 px-3 text-right border border-blue-800 font-mono text-sm bg-[#172554] text-blue-200 sticky right-0 z-20">
                   {sliceGrandTotal.toLocaleString('id-ID')}
                 </td>
               </tr>
@@ -258,7 +258,7 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
       {/* Helper Legend */}
       <div className="flex flex-wrap items-center gap-4 text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-xs border border-zinc-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60" />
+          <span className="w-3 h-3 rounded-xs border border-zinc-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60" />
           <span>Beban Tinggi (&gt;= 300 pkt)</span>
         </span>
         <span className="flex items-center gap-1.5">
