@@ -232,6 +232,7 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
                 ref={mejaRef}
                 id="sp-input-meja"
                 type="text"
+                inputMode="numeric"
                 maxLength={2}
                 value={mejaInput}
                 disabled={isAutoMode}

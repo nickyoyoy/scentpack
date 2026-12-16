@@ -786,7 +786,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/50 dark:selection:text-blue-200 transition-colors md:pl-[60px]">
+    <div className="min-h-screen overflow-x-hidden bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900/50 dark:selection:text-blue-200 transition-colors md:pl-[60px]">
       
       {/* 1. Hover-Expand Sidebar (Desktop) & Tab Strip (Mobile) */}
       <Navigation 
@@ -818,7 +818,7 @@ export const App: React.FC = () => {
       />
 
       {/* 3. Main Content Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-6">
         
         {/* KPI Summary Cards (Analitik Tabs) */}
         {(activeTab === 'overview' ||
@@ -954,13 +954,13 @@ export const App: React.FC = () => {
       </main>
 
       {/* 4. Subtle Footer */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-4 mt-12 text-center text-xs text-zinc-400 dark:text-zinc-500 transition-colors">
-        <p>ScentPack â€¢ SCENTPLUS Fulfillment & Ekspedisi Analytics â€¢ Multi-Bulan & Multi-Tahun</p>
+      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-4 pb-24 md:pb-4 mt-8 md:mt-12 text-center text-xs text-zinc-400 dark:text-zinc-500 transition-colors">
+        <p>ScentPack • SCENTPLUS Fulfillment & Ekspedisi Analytics • Multi-Bulan & Multi-Tahun</p>
       </footer>
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-zinc-900 text-white text-xs font-medium rounded-xl shadow-lg border border-zinc-700 animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="fixed bottom-20 md:bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 flex items-center gap-2 px-4 py-3 bg-zinc-900 text-white text-xs font-medium rounded-xl shadow-lg border border-zinc-700 animate-in fade-in slide-in-from-bottom-2 duration-200">
           <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>

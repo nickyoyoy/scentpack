@@ -99,18 +99,18 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm sticky top-0 z-30 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between py-2.5 gap-2.5">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-2 sm:py-2.5 gap-2">
           {/* Brand & Context */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={scentpackLogo}
               alt="ScentPack Logo"
-              className="h-9 w-9 rounded-lg object-cover shrink-0 md:hidden"
+              className="h-8 w-8 rounded-lg object-cover shrink-0 md:hidden"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-50 tracking-tight md:hidden">
+                <h1 className="text-sm sm:text-lg font-bold text-zinc-900 dark:text-zinc-50 tracking-tight md:hidden">
                   ScentPack
                 </h1>
                 <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-800 border border-blue-200/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70">
@@ -262,10 +262,12 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
               </div>
 
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 flex-wrap mt-0.5">
-                <Calendar className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+              <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 flex-wrap mt-0.5">
+                <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0 hidden sm:inline" />
                 <span>
-                  Periode: 1 – {daysInMonth} {currentMonthInfo.name} {selectedPeriod.year} •{' '}
+                  <span className="hidden sm:inline">
+                    Periode: 1 – {daysInMonth} {currentMonthInfo.name} {selectedPeriod.year} •{' '}
+                  </span>
                   <strong className="text-zinc-800 dark:text-zinc-200 font-semibold tabular-nums">
                     {totalVolume.toLocaleString('id-ID')} Total Paket
                   </strong>

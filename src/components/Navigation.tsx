@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   LayoutDashboard,
   Truck,
@@ -8,6 +8,8 @@ import {
   ScanBarcode,
   History,
   FileText,
+  Menu,
+  X,
 } from 'lucide-react';
 import scentpackLogo from '../assets/logo.png';
 import { ActiveTab } from '../types/fulfillment';
@@ -72,6 +74,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   onTabChange,
   daysInMonth = 31,
 }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const tabs: TabItem[] = [
     { id: 'scan', label: 'Scan Station', shortLabel: 'Scan', icon: ScanBarcode, group: 'operasional' },
     { id: 'history', label: 'History Scan', shortLabel: 'History', icon: History, group: 'operasional' },
@@ -174,38 +177,152 @@ export const Navigation: React.FC<NavigationProps> = ({
         </div>
       </aside>
 
-      {/* Mobile: Compact horizontal tab strip */}
-      <div className="md:hidden border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors">
-        <div className="px-4">
-          <nav
-            role="tablist"
-            aria-label="Navigasi Mobile ScentPack"
-            className="flex items-center gap-1.5 overflow-x-auto py-2 -mb-px"
+      {/* Mobile: Thumb-friendly Bottom Navigation Bar + Full Menu Drawer */}
+      <nav
+        aria-label="Navigasi Mobile ScentPack"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 px-2 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-5 gap-1 py-1.5">
+          {(
+            [
+              { id: 'scan' as const, label: 'Scan', icon: ScanBarcode },
+              { id: 'monitoring' as const, label: 'Monitor', icon: FactCheckIcon },
+              { id: 'laporan' as const, label: 'Laporan', icon: FileText },
+              { id: 'overview' as const, label: 'Analitik', icon: LayoutDashboard },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  onTabChange(item.id);
+                  setMobileMenuOpen(false);
+                }}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-950/50'
+                    : 'text-zinc-500 dark:text-zinc-400'
+                }`}
+              >
+                <Icon className="w-5 h-5 shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-semibold transition-colors cursor-pointer ${
+              mobileMenuOpen
+                ? 'text-blue-600 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-950/50'
+                : 'text-zinc-500 dark:text-zinc-400'
+            }`}
           >
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onTabChange(tab.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-blue-700 text-white shadow-xs'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{tab.shortLabel}</span>
-                </button>
-              );
-            })}
-          </nav>
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span>Menu</span>
+          </button>
         </div>
-      </div>
+      </nav>
+
+      {/* Mobile Full Menu Bottom Sheet */}
+      {mobileMenuOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-end"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            className="w-full bg-white dark:bg-zinc-900 rounded-t-2xl border-t border-zinc-200 dark:border-zinc-800 p-4 pb-6 max-h-[80vh] overflow-y-auto space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src={scentpackLogo}
+                  alt="ScentPack Logo"
+                  className="h-8 w-8 rounded-lg object-cover"
+                />
+                <div>
+                  <div className="text-sm font-bold text-zinc-900 dark:text-zinc-50">ScentPack</div>
+                  <div className="text-[10px] text-blue-600 dark:text-blue-400 font-medium">
+                    Sortir &amp; Fulfillment
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 px-1">
+                Operasional Sortir
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {operasionalTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        onTabChange(tab.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold border text-left transition-colors ${
+                        isActive
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-zinc-50 dark:bg-zinc-800/70 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 px-1">
+                Analitik &amp; Laporan
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {analitikTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        onTabChange(tab.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold border text-left transition-colors ${
+                        isActive
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-zinc-50 dark:bg-zinc-800/70 text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{tab.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
