@@ -6,14 +6,51 @@ import {
   TableProperties,
   ClipboardCheck,
   ScanBarcode,
-  ClipboardList,
-  MonitorCheck,
-  Settings2,
   History,
-  LucideIcon,
 } from 'lucide-react';
 import scentpackLogo from '../assets/logo.png';
 import { ActiveTab } from '../types/fulfillment';
+
+type IconComponent = React.ComponentType<{ className?: string }>;
+
+// Ikon meja (menyerupai table_restaurant di gudang-sortir)
+const TableMejaIcon: IconComponent = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <path d="M4 7h16l-1.5 4h-13L4 7z" />
+    <path d="M7 11l-1.5 8" />
+    <path d="M17 11l1.5 8" />
+    <path d="M6.3 15h11.4" />
+  </svg>
+);
+
+// Ikon checklist kotak (menyerupai fact_check di gudang-sortir)
+const FactCheckIcon: IconComponent = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M7 9h4" />
+    <path d="M7 13h4" />
+    <path d="M7 17h3" />
+    <path d="M13.5 12.5l2 2 3.5-4" />
+  </svg>
+);
 
 export interface NavigationProps {
   activeTab: ActiveTab | 'sop';
@@ -25,7 +62,7 @@ interface TabItem {
   id: ActiveTab | 'sop';
   label: string;
   shortLabel: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   group: 'operasional' | 'analitik';
 }
 
@@ -36,9 +73,9 @@ export const Navigation: React.FC<NavigationProps> = ({
 }) => {
   const tabs: TabItem[] = [
     { id: 'scan', label: 'Scan Station', shortLabel: 'Scan', icon: ScanBarcode, group: 'operasional' },
-    { id: 'monitoring', label: 'Monitoring Sortir', shortLabel: 'Monitoring', icon: ClipboardList, group: 'operasional' },
-    { id: 'meja', label: 'Daftar Meja', shortLabel: 'Meja', icon: MonitorCheck, group: 'operasional' },
-    { id: 'daftar-ekspedisi', label: 'Daftar Ekspedisi', shortLabel: 'Prefix', icon: Settings2, group: 'operasional' },
+    { id: 'monitoring', label: 'Monitoring Sortir', shortLabel: 'Monitoring', icon: FactCheckIcon, group: 'operasional' },
+    { id: 'meja', label: 'Daftar Meja', shortLabel: 'Meja', icon: TableMejaIcon, group: 'operasional' },
+    { id: 'daftar-ekspedisi', label: 'Daftar Ekspedisi', shortLabel: 'Ekspedisi', icon: Truck, group: 'operasional' },
     { id: 'history', label: 'History Scan', shortLabel: 'History', icon: History, group: 'operasional' },
     { id: 'overview', label: 'Ringkasan & Tren', shortLabel: 'Ringkasan', icon: LayoutDashboard, group: 'analitik' },
     { id: 'ekspedisi', label: 'Ekspedisi (18 Kurir)', shortLabel: 'Ekspedisi', icon: Truck, group: 'analitik' },
