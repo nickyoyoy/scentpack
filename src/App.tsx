@@ -41,10 +41,27 @@ import { UploadExcelModal, UploadResult } from './components/UploadExcelModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { CheckCircle2 } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
+import { loadLocalSortirState, loadSortirState, type SortirState } from './services/sortirStorage';
+import { ScanStationView } from './components/sortir/ScanStationView';
+import { MonitoringSortirView } from './components/sortir/MonitoringSortirView';
+import { DaftarMejaView } from './components/sortir/DaftarMejaView';
+import { DaftarEkspedisiView } from './components/sortir/DaftarEkspedisiView';
+import { HistoryScanView } from './components/sortir/HistoryScanView';
 
 export const App: React.FC = () => {
   const { theme, resolvedTheme, cycleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<ActiveTab | 'sop'>('overview');
+  const [sortirState, setSortirState] = useState<SortirState>(() => loadLocalSortirState());
+
+  useEffect(() => {
+    let cancelled = false;
+    loadSortirState().then((loaded) => {
+      if (!cancelled) setSortirState(loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Selected Period (Bulan & Tahun Dinamis, default: Oktober 2026)
   const [selectedPeriod, setSelectedPeriod] = useState<MonthPeriod>(() => {
@@ -752,17 +769,63 @@ export const App: React.FC = () => {
       {/* 3. Main Content Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
-        {/* KPI Summary Cards */}
-        <KpiMetrics
-          totalVolume={totalVolume}
-          dailyAvg={dailyAvg}
-          topCourier={topCourier}
-          topStaff={topStaff}
-          peakDay={peakDay}
-          leaderStats={leaderStats}
-          daysInMonth={daysInMonth}
-          isNovOrLater={isNov2026OrLater(selectedPeriod)}
-        />
+        {/* KPI Summary Cards (Analitik Tabs) */}
+        {(activeTab === 'overview' ||
+          activeTab === 'ekspedisi' ||
+          activeTab === 'staff' ||
+          activeTab === 'matrix') && (
+          <KpiMetrics
+            totalVolume={totalVolume}
+            dailyAvg={dailyAvg}
+            topCourier={topCourier}
+            topStaff={topStaff}
+            peakDay={peakDay}
+            leaderStats={leaderStats}
+            daysInMonth={daysInMonth}
+            isNovOrLater={isNov2026OrLater(selectedPeriod)}
+          />
+        )}
+
+        {/* Operasional Sortir Tabs */}
+        {activeTab === 'scan' && (
+          <ScanStationView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'monitoring' && (
+          <MonitoringSortirView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'meja' && (
+          <DaftarMejaView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'daftar-ekspedisi' && (
+          <DaftarEkspedisiView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'history' && (
+          <HistoryScanView
+            state={sortirState}
+            onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
 
         {/* Tab 1: Overview */}
         {activeTab === 'overview' && (
