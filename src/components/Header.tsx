@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   FileSpreadsheet,
   PlusCircle,
-  BookOpen,
   Download,
   Trash2,
   Calendar,
@@ -332,16 +331,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="hidden xl:inline">{themeLabel}</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={onOpenSop}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200/80 dark:border-amber-800/70 rounded-lg transition-colors cursor-pointer"
-              title="Lihat Standar Operasional Prosedur"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-              <span>SOP</span>
-            </button>
 
             <button
               type="button"
