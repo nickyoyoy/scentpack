@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   ScanBarcode,
   History,
+  FileText,
 } from 'lucide-react';
 import scentpackLogo from '../assets/logo.png';
 import { ActiveTab } from '../types/fulfillment';
@@ -73,10 +74,11 @@ export const Navigation: React.FC<NavigationProps> = ({
 }) => {
   const tabs: TabItem[] = [
     { id: 'scan', label: 'Scan Station', shortLabel: 'Scan', icon: ScanBarcode, group: 'operasional' },
-    { id: 'monitoring', label: 'Monitoring Sortir', shortLabel: 'Monitoring', icon: FactCheckIcon, group: 'operasional' },
+    { id: 'history', label: 'History Scan', shortLabel: 'History', icon: History, group: 'operasional' },
     { id: 'meja', label: 'Daftar Meja', shortLabel: 'Meja', icon: TableMejaIcon, group: 'operasional' },
     { id: 'daftar-ekspedisi', label: 'Daftar Ekspedisi', shortLabel: 'Ekspedisi', icon: Truck, group: 'operasional' },
-    { id: 'history', label: 'History Scan', shortLabel: 'History', icon: History, group: 'operasional' },
+    { id: 'laporan', label: 'Laporan', shortLabel: 'Laporan', icon: FileText, group: 'operasional' },
+    { id: 'monitoring', label: 'Monitoring Sortir', shortLabel: 'Monitoring', icon: FactCheckIcon, group: 'operasional' },
     { id: 'overview', label: 'Ringkasan & Tren', shortLabel: 'Ringkasan', icon: LayoutDashboard, group: 'analitik' },
     { id: 'ekspedisi', label: 'Ekspedisi (18 Kurir)', shortLabel: 'Ekspedisi', icon: Truck, group: 'analitik' },
     { id: 'staff', label: 'Produktivitas Staff', shortLabel: 'Staff', icon: Users, group: 'analitik' },

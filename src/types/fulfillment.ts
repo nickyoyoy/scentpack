@@ -76,6 +76,7 @@ export type ActiveTab =
   | 'matrix'
   | 'scan'
   | 'monitoring'
+  | 'laporan'
   | 'meja'
   | 'daftar-ekspedisi'
   | 'history';

@@ -52,6 +52,7 @@ import { MonitoringSortirView } from './components/sortir/MonitoringSortirView';
 import { DaftarMejaView } from './components/sortir/DaftarMejaView';
 import { DaftarEkspedisiView } from './components/sortir/DaftarEkspedisiView';
 import { HistoryScanView } from './components/sortir/HistoryScanView';
+import { LaporanPackingView } from './components/sortir/LaporanPackingView';
 
 export const App: React.FC = () => {
   const { theme, resolvedTheme, cycleTheme } = useTheme();
@@ -873,6 +874,16 @@ export const App: React.FC = () => {
           <HistoryScanView
             state={sortirState}
             onStateChange={setSortirState}
+            onNotify={showToast}
+          />
+        )}
+
+        {activeTab === 'laporan' && (
+          <LaporanPackingView
+            state={sortirState}
+            onRefresh={() => {
+              void loadSortirState().then(setSortirState);
+            }}
             onNotify={showToast}
           />
         )}
