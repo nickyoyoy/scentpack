@@ -131,7 +131,7 @@ export const SopContent: React.FC = () => {
             <li>Salah satu staff mengalami kendala darurat sakit di tengah jam kerja.</li>
           </ul>
           <p>
-            Maka Hambali <strong>wajib turun tangan langsung mengisi meja packing</strong> dan mengambil porsi hingga 300â€“500 paket agar SLA pesanan tidak terlambat.
+            Maka Hambali <strong>wajib turun tangan langsung mengisi meja packing</strong> dan mengambil porsi hingga 300–500 paket agar SLA pesanan tidak terlambat.
           </p>
         </div>
       </div>

@@ -203,7 +203,7 @@ export const EkspedisiView: React.FC<EkspedisiViewProps> = ({
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[10px] text-zinc-400 dark:text-zinc-500 mb-1">
                   <span>
-                    Aktivitas 1 â€“ {daysInMonth} {mInfo.short}
+                    Aktivitas 1 – {daysInMonth} {mInfo.short}
                   </span>
                   <span>
                     {isZero

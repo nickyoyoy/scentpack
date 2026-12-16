@@ -87,10 +87,10 @@ export const MatrixView: React.FC<MatrixViewProps> = ({
           </span>
           <div className="flex items-center space-x-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg text-xs">
             {[
-              { id: 'ALL' as const, label: `1 â€“ ${daysInMonth} ${mInfo.short} (Penuh)` },
-              { id: '1-10' as const, label: `1 â€“ 10 ${mInfo.short}` },
-              { id: '11-20' as const, label: `11 â€“ 20 ${mInfo.short}` },
-              { id: '21-31' as const, label: `21 â€“ ${daysInMonth} ${mInfo.short}` },
+              { id: 'ALL' as const, label: `1 – ${daysInMonth} ${mInfo.short} (Penuh)` },
+              { id: '1-10' as const, label: `1 – 10 ${mInfo.short}` },
+              { id: '11-20' as const, label: `11 – 20 ${mInfo.short}` },
+              { id: '21-31' as const, label: `21 – ${daysInMonth} ${mInfo.short}` },
             ].map((rng) => (
               <button
                 key={rng.id}

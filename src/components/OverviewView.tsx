@@ -183,7 +183,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <TrendingUp className="w-4 h-4" />
               </div>
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                Tren Volume Pengiriman Harian (1 â€“ {daysInMonth} {mInfo.name} {period.year})
+                Tren Volume Pengiriman Harian (1 – {daysInMonth} {mInfo.name} {period.year})
               </h2>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
@@ -427,7 +427,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Caption footer */}
         <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 pt-3 border-t border-zinc-100 dark:border-zinc-800 mt-2">
           <span>Arahkan kursor ke titik grafik untuk rincian tanggal spesifik</span>
-          <span className="font-mono text-zinc-500 dark:text-zinc-400">Periode: 1 â€“ {daysInMonth} {mInfo.name} {period.year}</span>
+          <span className="font-mono text-zinc-500 dark:text-zinc-400">Periode: 1 – {daysInMonth} {mInfo.name} {period.year}</span>
         </div>
 
       </div>
@@ -517,8 +517,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {isNovOrLater
-                  ? '7 staff inti reguler (termasuk Hambali Team Leader) â€¢ 5 staff backup (Fariz, Lola, Mitha, Suwandi, Vina)'
-                  : '4 staff inti seimbang (~22-23%) â€¢ Hambali aktif sebagai Team Leader cadangan'}
+                  ? '7 staff inti reguler (termasuk Hambali Team Leader) • 5 staff backup (Fariz, Lola, Mitha, Suwandi, Vina)'
+                  : '4 staff inti seimbang (~22-23%) • Hambali aktif sebagai Team Leader cadangan'}
               </p>
             </div>
             <button
@@ -563,7 +563,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             </span>
                           ) : isTeamLeader ? (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200 font-medium">
-                              Team Leader â€¢ Staff Inti
+                              Team Leader • Staff Inti
                             </span>
                           ) : isBackup ? (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-medium">
@@ -577,8 +577,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </div>
                         <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
                           {isBackup 
-                            ? `Aktif Backup: ${s.daysActive} hari â€¢ ${s.daysOff} hari Standby/SOP` 
-                            : `Hadir: ${s.daysActive} hari â€¢ Off (0): ${s.daysOff} hari`}
+                            ? `Aktif Backup: ${s.daysActive} hari • ${s.daysOff} hari Standby/SOP` 
+                            : `Hadir: ${s.daysActive} hari • Off (0): ${s.daysOff} hari`}
                         </div>
                       </div>
                     </div>
@@ -588,7 +588,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         {s.total.toLocaleString('id-ID')}
                       </div>
                       <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                        {share}% â€¢ avg {s.activeDailyAvg} pkt/hr
+                        {share}% • avg {s.activeDailyAvg} pkt/hr
                       </div>
                     </div>
                   </div>

@@ -265,12 +265,12 @@ export const Header: React.FC<HeaderProps> = ({
               <p className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 flex-wrap mt-0.5">
                 <Calendar className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
                 <span>
-                  Periode: 1 â€“ {daysInMonth} {currentMonthInfo.name} {selectedPeriod.year} â€¢{' '}
+                  Periode: 1 – {daysInMonth} {currentMonthInfo.name} {selectedPeriod.year} •{' '}
                   <strong className="text-zinc-800 dark:text-zinc-200 font-semibold tabular-nums">
                     {totalVolume.toLocaleString('id-ID')} Total Paket
                   </strong>
                 </span>
-                <span className="text-zinc-300 dark:text-zinc-700">â€¢</span>
+                <span className="text-zinc-300 dark:text-zinc-700">•</span>
                 {cloudStatus === 'synced' ? (
                   <span
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 dark:text-blue-400"

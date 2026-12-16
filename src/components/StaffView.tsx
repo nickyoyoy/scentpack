@@ -245,7 +245,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
             Produktivitas & Distribusi Beban Kerja Staff Packing
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
-            Total Output Staff: <strong className="text-zinc-900 dark:text-zinc-100">{activeTotalRef.toLocaleString('id-ID')} paket</strong> â€¢ Angka <strong className="text-zinc-800 dark:text-zinc-200">0 dihitung "Off / Libur Shift"</strong>.
+            Total Output Staff: <strong className="text-zinc-900 dark:text-zinc-100">{activeTotalRef.toLocaleString('id-ID')} paket</strong> • Angka <strong className="text-zinc-800 dark:text-zinc-200">0 dihitung "Off / Libur Shift"</strong>.
           </p>
         </div>
 
@@ -452,7 +452,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
                   </span>
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
-                  Total Kontribusi: <strong className="text-zinc-900 dark:text-zinc-100">{activeStaff.total.toLocaleString('id-ID')} paket</strong> {activeTotalRef > 0 ? `(${((activeStaff.total / activeTotalRef) * 100).toFixed(1)}% dari total tim)` : ''} â€¢ Rata-rata: <strong>{activeStaff.activeDailyAvg} pkt/hari hadir</strong>
+                  Total Kontribusi: <strong className="text-zinc-900 dark:text-zinc-100">{activeStaff.total.toLocaleString('id-ID')} paket</strong> {activeTotalRef > 0 ? `(${((activeStaff.total / activeTotalRef) * 100).toFixed(1)}% dari total tim)` : ''} • Rata-rata: <strong>{activeStaff.activeDailyAvg} pkt/hari hadir</strong>
                 </p>
               </div>
             </div>
@@ -699,7 +699,7 @@ export const StaffView: React.FC<StaffViewProps> = ({
           {/* Daily Table Matrix View for this staff */}
           <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800">
             <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block mb-2">
-              Rincian Tanggal Kerja {activeStaff.name} (1 â€“ {daysInMonth} {mInfo.name}):
+              Rincian Tanggal Kerja {activeStaff.name} (1 – {daysInMonth} {mInfo.name}):
             </span>
             <div className="grid grid-cols-7 sm:grid-cols-11 md:grid-cols-16 lg:grid-cols-31 gap-1">
               {activeStaff.daily.slice(0, daysInMonth).map((val, idx) => {
