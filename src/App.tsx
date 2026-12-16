@@ -40,8 +40,10 @@ import { DataEntryModal, DataEntryPayload } from './components/DataEntryModal';
 import { UploadExcelModal, UploadResult } from './components/UploadExcelModal';
 import { ResetConfirmModal } from './components/ResetConfirmModal';
 import { CheckCircle2 } from 'lucide-react';
+import { useTheme } from './hooks/useTheme';
 
 export const App: React.FC = () => {
+  const { theme, resolvedTheme, cycleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<ActiveTab | 'sop'>('overview');
 
   // Selected Period (Bulan & Tahun Dinamis, default: Oktober 2026)
@@ -720,7 +722,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900 dark:selection:bg-emerald-900/50 dark:selection:text-emerald-200 transition-colors">
       
       {/* 1. Header with Dynamic Period Picker */}
       <Header
@@ -736,6 +738,8 @@ export const App: React.FC = () => {
         availablePeriods={availablePeriods}
         daysInMonth={daysInMonth}
         cloudStatus={cloudStatus}
+        theme={theme}
+        onCycleTheme={cycleTheme}
       />
 
       {/* 2. Navigation */}
@@ -770,6 +774,7 @@ export const App: React.FC = () => {
             onSelectTab={setActiveTab}
             period={selectedPeriod}
             daysInMonth={daysInMonth}
+            isDark={resolvedTheme === 'dark'}
           />
         )}
 
@@ -780,6 +785,7 @@ export const App: React.FC = () => {
             totalVolume={totalVolume}
             period={selectedPeriod}
             daysInMonth={daysInMonth}
+            isDark={resolvedTheme === 'dark'}
           />
         )}
 
@@ -791,6 +797,7 @@ export const App: React.FC = () => {
             onAutoDistributeStaff={handleAutoDistributeStaffFromExpedition}
             period={selectedPeriod}
             daysInMonth={daysInMonth}
+            isDark={resolvedTheme === 'dark'}
           />
         )}
 
@@ -807,12 +814,12 @@ export const App: React.FC = () => {
 
         {/* Tab 5: SOP & Warehouse Guidelines */}
         {activeTab === 'sop' && (
-          <div className="bg-white rounded-xl border border-zinc-200/80 p-6 shadow-2xs">
-            <div className="border-b border-zinc-200 pb-4 mb-6">
-              <h2 className="text-lg font-bold text-zinc-900">
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-6 shadow-2xs">
+            <div className="border-b border-zinc-200 dark:border-zinc-800 pb-4 mb-6">
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
                 Standar Operasional Prosedur (SOP) Gudang & Logistik
               </h2>
-              <p className="text-xs text-zinc-500 mt-1">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                 Protokol resmi fulfillment order, mitigasi lonjakan pesanan, penanganan status '0' (off), dan jadwal penjemputan armada ekspedisi.
               </p>
             </div>
@@ -823,7 +830,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* 4. Subtle Footer */}
-      <footer className="border-t border-zinc-200 bg-white py-4 mt-12 text-center text-xs text-zinc-400">
+      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-4 mt-12 text-center text-xs text-zinc-400 dark:text-zinc-500 transition-colors">
         <p>ScentPack • SCENTPLUS Fulfillment & Ekspedisi Analytics • Multi-Bulan & Multi-Tahun</p>
       </footer>
 

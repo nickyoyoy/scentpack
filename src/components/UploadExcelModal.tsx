@@ -705,23 +705,33 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/70 backdrop-blur-xs"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/50">
+        <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-900/80">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900 flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-emerald-800" />
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+              <FileSpreadsheet className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
               Upload Data Spreadsheet (XLSX / CSV)
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
               Mendukung file Log Scan Resi (Multi-hari, baca kolom Anggota meja) dan Rekap Matriks.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+            aria-label="Tutup"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -738,8 +748,8 @@ export const UploadExcelModal: React.FC<UploadExcelModalProps> = ({
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-xl p-6 text-center transition-all ${
               dragActive 
-                ? 'border-emerald-600 bg-emerald-50/50' 
-                : 'border-zinc-300 hover:border-zinc-400 bg-zinc-50/50'
+                ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30' 
+                : 'border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-50/50 dark:bg-zinc-800/40'
             }`}
           >
             <input
