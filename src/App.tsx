@@ -261,7 +261,7 @@ export const App: React.FC = () => {
     }
   }, [registeredPeriods]);
 
-  // Current active month's expedition daily record (ensures array length is daysInMonth)
+  // Current active month's expedition daily record (merges saved periods + live Scan Station scans)
   const expeditionDaily = useMemo<DailyRecord>(() => {
     const raw = multiExpedition[periodKey];
     const res: DailyRecord = {};
@@ -273,13 +273,27 @@ export const App: React.FC = () => {
       }
       res[c.id] = newArr;
     });
+
+    for (const tx of sortirState.transactions) {
+      if (tx.status !== 'active' || !tx.wib_date.startsWith(periodKey)) continue;
+      const dayIdx = parseInt(tx.wib_date.slice(8, 10), 10) - 1;
+      if (dayIdx < 0 || dayIdx >= daysInMonth) continue;
+      const expUpper = tx.expedisi_name.trim().toUpperCase();
+      const matched =
+        COURIERS_LIST.find((c) => c.name.toUpperCase() === expUpper) ||
+        COURIERS_LIST.find((c) => c.id === 'lainnya');
+      if (matched && res[matched.id]) {
+        res[matched.id][dayIdx] += 1;
+      }
+    }
+
     return res;
-  }, [multiExpedition, periodKey, daysInMonth]);
+  }, [multiExpedition, periodKey, daysInMonth, sortirState.transactions]);
 
   // Active staff list dynamically resolved by period (<= Oct 2026: 5 staff, >= Nov 2026: 7 staff)
   const activeStaffList = useMemo(() => getStaffListForPeriod(selectedPeriod), [selectedPeriod]);
 
-  // Current active month's staff daily record
+  // Current active month's staff daily record (merges saved periods + live Scan Station scans)
   const staffDaily = useMemo<DailyRecord>(() => {
     const raw = multiStaff[periodKey];
     const res: DailyRecord = {};
@@ -291,8 +305,30 @@ export const App: React.FC = () => {
       }
       res[s.id] = newArr;
     });
+
+    const rrCounter = new Map<string, number>();
+    for (const tx of sortirState.transactions) {
+      if (tx.status !== 'active' || !tx.wib_date.startsWith(periodKey)) continue;
+      const dayIdx = parseInt(tx.wib_date.slice(8, 10), 10) - 1;
+      if (dayIdx < 0 || dayIdx >= daysInMonth) continue;
+      const names = tx.staff_name
+        .split(',')
+        .map((n) => n.trim().toLowerCase())
+        .filter(Boolean);
+      const matchedStaff = activeStaffList.filter((s) =>
+        names.includes(s.name.toLowerCase()),
+      );
+      if (matchedStaff.length > 0) {
+        const key = `${tx.pos_number}-${dayIdx}`;
+        const idx = rrCounter.get(key) ?? 0;
+        const target = matchedStaff[idx % matchedStaff.length];
+        rrCounter.set(key, idx + 1);
+        res[target.id][dayIdx] += 1;
+      }
+    }
+
     return res;
-  }, [multiStaff, periodKey, daysInMonth, activeStaffList]);
+  }, [multiStaff, periodKey, daysInMonth, activeStaffList, sortirState.transactions]);
 
   // List of all available periods saved or standard default
   const availablePeriods = useMemo<MonthPeriod[]>(() => {
@@ -750,11 +786,15 @@ export const App: React.FC = () => {
 
       {/* 2. Compact Top Action & Period Header */}
       <Header
-        onOpenInput={() => setIsInputModalOpen(true)}
         onOpenUpload={() => setIsUploadModalOpen(true)}
-        onOpenSop={() => setIsSopModalOpen(true)}
-        onOpenClearModal={() => setIsClearModalOpen(true)}
         onExportData={handleExportData}
+        showUploadExcel={
+          activeTab === 'overview' ||
+          activeTab === 'ekspedisi' ||
+          activeTab === 'staff' ||
+          activeTab === 'matrix' ||
+          activeTab === 'sop'
+        }
         totalVolume={totalVolume}
         selectedPeriod={selectedPeriod}
         onPeriodChange={handlePeriodChange}

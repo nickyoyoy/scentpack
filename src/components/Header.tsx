@@ -1,9 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   FileSpreadsheet,
-  PlusCircle,
   Download,
-  Trash2,
   Calendar,
   ChevronDown,
   Plus,
@@ -21,11 +19,12 @@ import { MonthPeriod, INDONESIAN_MONTHS, getMonthInfo } from '../types/fulfillme
 import type { ThemeMode } from '../hooks/useTheme';
 
 export interface HeaderProps {
-  onOpenInput: () => void;
+  onOpenInput?: () => void;
   onOpenUpload: () => void;
-  onOpenSop: () => void;
+  onOpenSop?: () => void;
   onExportData: () => void;
-  onOpenClearModal: () => void;
+  onOpenClearModal?: () => void;
+  showUploadExcel?: boolean;
   totalVolume: number;
   selectedPeriod: MonthPeriod;
   onPeriodChange: (period: MonthPeriod) => void;
@@ -38,11 +37,9 @@ export interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  onOpenInput,
   onOpenUpload,
-  onOpenSop,
   onExportData,
-  onOpenClearModal,
+  showUploadExcel = true,
   totalVolume,
   selectedPeriod,
   onPeriodChange,
@@ -332,43 +329,27 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onOpenUpload}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-lg transition-colors cursor-pointer"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
-              <span className="hidden sm:inline">Upload Excel</span>
-              <span className="sm:hidden">Upload</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenInput}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg shadow-xs transition-colors cursor-pointer"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Input Data Harian</span>
-            </button>
+            {showUploadExcel && (
+              <button
+                type="button"
+                onClick={onOpenUpload}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-lg transition-colors cursor-pointer"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
+                <span className="hidden sm:inline">Upload Excel</span>
+                <span className="sm:hidden">Upload</span>
+              </button>
+            )}
 
             <button
               type="button"
               onClick={onExportData}
-              className="inline-flex items-center justify-center p-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
               title="Export CSV / Laporan"
               aria-label="Export CSV"
             >
               <Download className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenClearModal}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-rose-200 dark:hover:border-rose-800 transition-colors cursor-pointer"
-              title="Hapus / Kosongkan Seluruh Data"
-            >
-              <Trash2 className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
-              <span className="hidden md:inline">Hapus Data</span>
+              <span className="hidden sm:inline">Export</span>
             </button>
           </div>
         </div>
