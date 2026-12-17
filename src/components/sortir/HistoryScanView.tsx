@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { History, Search, Trash2, Download } from 'lucide-react';
+import { History, Search, Trash2, Download, Ban, RotateCcw } from 'lucide-react';
 import type { SortirState } from '../../services/sortirStorage';
-import { deleteTransactionById } from '../../services/sortirActions';
+import { deleteTransactionById, setTransactionStatusById } from '../../services/sortirActions';
 
 export interface HistoryScanViewProps {
   state: SortirState;
@@ -16,6 +16,7 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
 }) => {
   const [search, setSearch] = useState('');
   const [filterExp, setFilterExp] = useState('ALL');
+  const [filterStatus, setFilterStatus] = useState<'ALL' | 'active' | 'cancelled'>('ALL');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
   const filtered = useMemo(() => {
@@ -27,25 +28,38 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
         t.staff_name.toLowerCase().includes(q) ||
         t.meja_code.toLowerCase().includes(q);
       const matchExp = filterExp === 'ALL' || t.expedisi_name === filterExp;
-      return matchSearch && matchExp;
+      const matchStatus = filterStatus === 'ALL' || t.status === filterStatus;
+      return matchSearch && matchExp && matchStatus;
     });
     return sortOrder === 'desc' ? list : [...list].reverse();
-  }, [state.transactions, search, filterExp, sortOrder]);
+  }, [state.transactions, search, filterExp, filterStatus, sortOrder]);
+
+  const handleToggleCancel = async (id: number, resi: string, currentStatus: 'active' | 'cancelled') => {
+    const nextStatus = currentStatus === 'active' ? 'cancelled' : 'active';
+    const next = await setTransactionStatusById(state, id, nextStatus);
+    onStateChange(next);
+    onNotify(
+      nextStatus === 'cancelled'
+        ? `Resi ${resi} ditandai Cancelled (otomatis dikurangi dari Analitik).`
+        : `Resi ${resi} dipulihkan ke Aktif.`,
+    );
+  };
 
   const handleDelete = async (id: number, resi: string) => {
     const next = await deleteTransactionById(state, id);
     onStateChange(next);
-    onNotify(`Transaksi ${resi} dihapus dari riwayat.`);
+    onNotify(`Transaksi ${resi} dihapus permanen dari riwayat.`);
   };
 
   const handleExportCsv = () => {
-    const header = ['Resi', 'Ekspedisi', 'Meja', 'Staff', 'Mode', 'Tanggal WIB'];
+    const header = ['Resi', 'Ekspedisi', 'Meja', 'Staff', 'Mode', 'Status', 'Tanggal WIB'];
     const rows = filtered.map((t) => [
       t.resi,
       t.expedisi_name,
       t.meja_code,
       t.staff_name,
       t.scan_mode,
+      t.status === 'cancelled' ? 'Cancelled' : 'Aktif',
       t.wib_date,
     ]);
     const csv = [header, ...rows]
@@ -107,6 +121,15 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
           ))}
         </select>
         <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value as 'ALL' | 'active' | 'cancelled')}
+          className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+        >
+          <option value="ALL">Semua Status</option>
+          <option value="active">Aktif</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value as 'desc' | 'asc')}
           className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
@@ -126,20 +149,26 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
                 <th className="py-3 px-3 font-semibold">Meja</th>
                 <th className="py-3 px-3 font-semibold">Staff</th>
                 <th className="py-3 px-3 font-semibold">Tanggal WIB</th>
-                <th className="py-3 px-3 font-semibold text-right">Hapus</th>
+                <th className="py-3 px-3 font-semibold">Status</th>
+                <th className="py-3 px-3 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-zinc-400 dark:text-zinc-500">
+                  <td colSpan={7} className="py-8 text-center text-zinc-400 dark:text-zinc-500">
                     Tidak ada transaksi yang cocok.
                   </td>
                 </tr>
               ) : (
-                filtered.slice(0, 200).map((t) => (
-                  <tr key={t.id} className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40">
-                    <td className="py-2.5 px-3 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                filtered.slice(0, 200).map((t) => {
+                  const isCancelled = t.status === 'cancelled';
+                  return (
+                  <tr
+                    key={t.id}
+                    className={`hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 ${isCancelled ? 'opacity-65' : ''}`}
+                  >
+                    <td className={`py-2.5 px-3 font-mono font-semibold text-zinc-900 dark:text-zinc-100 ${isCancelled ? 'line-through' : ''}`}>
                       {t.resi}
                     </td>
                     <td className="py-2.5 px-3 text-emerald-700 dark:text-emerald-400 font-medium">
@@ -150,18 +179,44 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
                     <td className="py-2.5 px-3 font-mono text-zinc-500 dark:text-zinc-400">
                       {t.wib_date}
                     </td>
-                    <td className="py-2.5 px-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(t.id, t.resi)}
-                        className="p-1 rounded text-zinc-400 hover:text-rose-600 cursor-pointer"
-                        title={`Hapus ${t.resi}`}
+                    <td className="py-2.5 px-3">
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          isCancelled
+                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                            : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                        }`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        {isCancelled ? 'Cancelled' : 'Aktif'}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCancel(t.id, t.resi, t.status)}
+                          className={`p-1 rounded cursor-pointer ${
+                            isCancelled
+                              ? 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10'
+                              : 'text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-500/10'
+                          }`}
+                          title={isCancelled ? `Pulihkan ${t.resi} ke Aktif` : `Tandai ${t.resi} Cancelled`}
+                        >
+                          {isCancelled ? <RotateCcw className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(t.id, t.resi)}
+                          className="p-1 rounded text-zinc-400 hover:text-rose-600 cursor-pointer"
+                          title={`Hapus permanen ${t.resi}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

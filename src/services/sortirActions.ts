@@ -122,21 +122,42 @@ export async function performCancelScan(
   }
 
   if (state.storageMode === 'supabase' && supabase) {
-    const { error } = await supabase.from('sortir_transactions').delete().eq('id', target.id);
-    if (error) return { ok: false, message: `Gagal hapus di Supabase: ${error.message}` };
+    const { error } = await supabase
+      .from('sortir_transactions')
+      .update({ status: 'cancelled' })
+      .eq('id', target.id);
+    if (error) return { ok: false, message: `Gagal membatalkan di Supabase: ${error.message}` };
   }
 
   const nextState: SortirState = {
     ...state,
-    transactions: state.transactions.filter((t) => t.id !== target.id),
+    transactions: state.transactions.map((t) =>
+      t.id === target.id ? { ...t, status: 'cancelled' } : t,
+    ),
   };
   if (state.storageMode === 'local') saveLocalSortirState(nextState);
 
   return {
     ok: true,
-    message: `Resi ${cleanResi} (${target.expedisi_name}) dibatalkan dan dihapus.`,
+    message: `Resi ${cleanResi} (${target.expedisi_name}) ditandai Cancelled.`,
     nextState,
   };
+}
+
+export async function setTransactionStatusById(
+  state: SortirState,
+  txId: number,
+  status: 'active' | 'cancelled',
+): Promise<SortirState> {
+  if (state.storageMode === 'supabase' && supabase) {
+    await supabase.from('sortir_transactions').update({ status }).eq('id', txId);
+  }
+  const nextState: SortirState = {
+    ...state,
+    transactions: state.transactions.map((t) => (t.id === txId ? { ...t, status } : t)),
+  };
+  if (state.storageMode === 'local') saveLocalSortirState(nextState);
+  return nextState;
 }
 
 export async function deleteTransactionById(

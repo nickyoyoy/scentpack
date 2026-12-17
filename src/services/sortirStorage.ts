@@ -161,7 +161,7 @@ export async function loadSortirState(): Promise<SortirState> {
       supabase
         .from('sortir_transactions')
         .select('*')
-        .eq('status', 'active')
+        .in('status', ['active', 'cancelled'])
         .order('id', { ascending: false })
         .limit(2000),
       supabase.from('sortir_monitoring').select('*'),
