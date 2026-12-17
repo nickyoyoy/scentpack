@@ -384,22 +384,23 @@ export const App: React.FC = () => {
     return dailyTotals.reduce((a, b) => a + b, 0);
   }, [dailyTotals]);
 
-  // Auto-sync: If a date in the active month has courier packages but staff is 0, distribute to core staff per SOP
+  // Auto-sync: If a date in the active month has courier packages (non-sortir) but staff is 0, distribute to core staff per SOP
   useEffect(() => {
     let needsUpdate = false;
+    const rawExpMap = multiExpedition[periodKey] || createEmptyDailyRecord(COURIERS_LIST, daysInMonth);
     const currentStaffMap = multiStaff[periodKey] || {};
     const newStaffDaily: DailyRecord = { ...currentStaffMap };
     const coreStaffIds = getCoreStaffIdsForPeriod(selectedPeriod);
     const countCore = coreStaffIds.length;
 
     for (let d = 0; d < daysInMonth; d++) {
-      const dayExpTotal = dailyTotals[d] || 0;
-      const dayStaffTotal = Object.values(currentStaffMap).reduce((acc, arr) => acc + Number((arr && arr[d]) || 0), 0);
+      const dayRawExpTotal = Object.values(rawExpMap).reduce((acc, arr) => acc + Number((arr && arr[d]) || 0), 0);
+      const dayStaffTotal = Object.values(staffDaily).reduce((acc, arr) => acc + Number((arr && arr[d]) || 0), 0);
 
-      if (dayExpTotal > 0 && dayStaffTotal === 0 && countCore > 0) {
+      if (dayRawExpTotal > 0 && dayStaffTotal === 0 && countCore > 0) {
         needsUpdate = true;
-        const q = Math.floor(dayExpTotal / countCore);
-        const r = dayExpTotal % countCore;
+        const q = Math.floor(dayRawExpTotal / countCore);
+        const r = dayRawExpTotal % countCore;
 
         coreStaffIds.forEach((sId, sIdx) => {
           if (!newStaffDaily[sId]) newStaffDaily[sId] = new Array(daysInMonth).fill(0);
@@ -414,9 +415,9 @@ export const App: React.FC = () => {
         ...prev,
         [periodKey]: newStaffDaily,
       }));
-      void syncPeriodToCloud(periodKey, expeditionDaily, newStaffDaily);
+      void syncPeriodToCloud(periodKey, rawExpMap, newStaffDaily);
     }
-  }, [dailyTotals, expeditionDaily, multiStaff, periodKey, daysInMonth, selectedPeriod, syncPeriodToCloud]);
+  }, [multiExpedition, multiStaff, staffDaily, periodKey, daysInMonth, selectedPeriod, syncPeriodToCloud]);
 
   // 3. Daily Average
   const dailyAvg = useMemo(() => {
@@ -784,11 +785,12 @@ export const App: React.FC = () => {
       }
     });
 
+    const rawExpMap = multiExpedition[periodKey] || createEmptyDailyRecord(COURIERS_LIST, daysInMonth);
     setMultiStaff(prev => ({
       ...prev,
       [periodKey]: newStaffDaily,
     }));
-    void syncPeriodToCloud(periodKey, expeditionDaily, newStaffDaily);
+    void syncPeriodToCloud(periodKey, rawExpMap, newStaffDaily);
 
     showToast(`Berhasil mendistribusikan ${totalVolume.toLocaleString('id-ID')} paket ke ${countCore} Staff Inti sesuai SOP (${currentMonthInfo.name} ${selectedPeriod.year})!`);
   };
