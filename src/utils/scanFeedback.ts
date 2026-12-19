@@ -81,13 +81,13 @@ export function triggerScanFeedback(ok: boolean, soundEnabled: boolean): void {
       };
 
       if (ok) {
-        // Crisp ascending double-beep for valid scan
-        playTone(1250, 0, 0.085, 'sine', 0.24);
-        playTone(1680, 0.09, 0.11, 'sine', 0.26);
+        // Crisp ascending double-beep for valid scan (+50% louder for warehouse)
+        playTone(1250, 0, 0.09, 'triangle', 0.38);
+        playTone(1680, 0.095, 0.12, 'triangle', 0.42);
       } else {
         // Low warning buzzer for duplicate / invalid prefix
-        playTone(250, 0, 0.13, 'sawtooth', 0.2);
-        playTone(180, 0.15, 0.16, 'sawtooth', 0.2);
+        playTone(250, 0, 0.14, 'sawtooth', 0.32);
+        playTone(180, 0.16, 0.17, 'sawtooth', 0.32);
       }
     } catch {
       // ignore audio scheduling errors
