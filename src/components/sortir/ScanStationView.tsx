@@ -12,10 +12,17 @@ import {
   AlertTriangle,
   Info,
   Camera,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { getWibDateIso, type SortirState } from '../../services/sortirStorage';
 import { performCancelScan, performScan } from '../../services/sortirActions';
+import { triggerScanFeedback } from '../../utils/scanFeedback';
 import { CameraBarcodeScanner } from './CameraBarcodeScanner';
+
+const MEJA_STORAGE_KEY = 'scentpack_last_meja_v1';
+const LOCK_STORAGE_KEY = 'scentpack_meja_locked_v1';
+const SOUND_STORAGE_KEY = 'scentpack_sound_enabled_v1';
 
 export interface ScanStationViewProps {
   state: SortirState;
@@ -29,9 +36,32 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
   onNotify,
 }) => {
   const [resiInput, setResiInput] = useState('');
-  const [mejaInput, setMejaInput] = useState('1');
+  const [isAutoMode, setIsAutoMode] = useState(() => {
+    try {
+      return localStorage.getItem(LOCK_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [mejaInput, setMejaInput] = useState(() => {
+    try {
+      if (localStorage.getItem(LOCK_STORAGE_KEY) === '1') {
+        const saved = localStorage.getItem(MEJA_STORAGE_KEY);
+        if (saved && ['1', '2', '3', '4'].includes(saved)) return saved;
+      }
+      return '';
+    } catch {
+      return '';
+    }
+  });
   const [cancelInput, setCancelInput] = useState('');
-  const [isAutoMode, setIsAutoMode] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(SOUND_STORAGE_KEY) !== '0';
+    } catch {
+      return true;
+    }
+  });
   const [cameraOpen, setCameraOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -67,10 +97,34 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
         return;
       }
       setIsAutoMode(true);
+      try {
+        localStorage.setItem(MEJA_STORAGE_KEY, String(m));
+        localStorage.setItem(LOCK_STORAGE_KEY, '1');
+      } catch {
+        // ignore
+      }
       resiRef.current?.focus();
     } else {
       setIsAutoMode(false);
+      try {
+        localStorage.setItem(LOCK_STORAGE_KEY, '0');
+        localStorage.removeItem(MEJA_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
     }
+  };
+
+  const handleToggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SOUND_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
   };
 
   const handleScanSubmit = async (e?: React.FormEvent) => {
@@ -83,9 +137,18 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
       return;
     }
 
+    if (isAutoMode) {
+      try {
+        localStorage.setItem(MEJA_STORAGE_KEY, String(pos));
+      } catch {
+        // ignore
+      }
+    }
+
     setBusy(true);
     try {
       const result = await performScan(state, resiInput, pos, isAutoMode ? 'auto' : 'normal');
+      triggerScanFeedback(result.ok, soundEnabled);
       setFeedback({ ok: result.ok, text: result.message });
       if (result.ok && result.nextState) {
         onStateChange(result.nextState);
@@ -93,7 +156,8 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
       }
       setResiInput('');
       if (!isAutoMode) {
-        mejaRef.current?.focus();
+        setMejaInput('');
+        resiRef.current?.focus();
       } else {
         resiRef.current?.focus();
       }
@@ -105,10 +169,19 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
   const handleCameraDetected = async (code: string) => {
     const pos = parseInt(mejaInput.trim(), 10);
     if (![1, 2, 3, 4].includes(pos)) {
+      triggerScanFeedback(false, soundEnabled);
       setFeedback({ ok: false, text: 'Nomor meja tidak valid. Masukkan angka 1, 2, 3, atau 4.' });
       return;
     }
+    if (isAutoMode) {
+      try {
+        localStorage.setItem(MEJA_STORAGE_KEY, String(pos));
+      } catch {
+        // ignore
+      }
+    }
     const result = await performScan(stateRef.current, code, pos, 'auto');
+    triggerScanFeedback(result.ok, soundEnabled);
     setFeedback({ ok: result.ok, text: result.message });
     if (result.ok && result.nextState) {
       stateRef.current = result.nextState;
@@ -166,7 +239,20 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
             <QrCode className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
             <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">Scan Paket</h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              title={soundEnabled ? 'Suara beep scan aktif' : 'Suara beep scan dimatikan'}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                soundEnabled
+                  ? 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700'
+                  : 'bg-zinc-100 text-zinc-400 border-zinc-200 dark:bg-zinc-800/60 dark:text-zinc-500 dark:border-zinc-700'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-600" /> : <VolumeX className="w-3.5 h-3.5" />}
+              <span>{soundEnabled ? 'Beep ON' : 'Mute'}</span>
+            </button>
             <span
               className={`text-xs px-2.5 py-1 rounded-md font-medium border ${
                 isAutoMode
@@ -307,6 +393,7 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
         {cameraOpen && (
           <CameraBarcodeScanner
             mejaLabel={`Meja ${mejaInput}`}
+            lastFeedback={feedback}
             onDetected={handleCameraDetected}
             onClose={() => setCameraOpen(false)}
           />

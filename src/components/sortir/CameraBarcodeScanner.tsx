@@ -1,39 +1,17 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
-import { Camera, Flashlight, X, AlertCircle } from 'lucide-react';
+import { Camera, Flashlight, X, AlertCircle, Repeat, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 export interface CameraBarcodeScannerProps {
   mejaLabel: string;
+  lastFeedback?: { ok: boolean; text: string } | null;
   onDetected: (code: string) => void;
   onClose: () => void;
 }
 
-function playBeep() {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = 1200;
-    gain.gain.value = 0.08;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.08);
-    setTimeout(() => {
-      void ctx.close().catch(() => {});
-    }, 150);
-  } catch {
-    // ignore audio restrictions
-  }
-}
-
 export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
   mejaLabel,
+  lastFeedback,
   onDetected,
   onClose,
 }) => {
@@ -42,9 +20,14 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
   const [starting, setStarting] = useState(true);
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
+  const [continuousMode, setContinuousMode] = useState(true);
 
   const onDetectedRef = useRef(onDetected);
   onDetectedRef.current = onDetected;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const continuousRef = useRef(continuousMode);
+  continuousRef.current = continuousMode;
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const lastScanRef = useRef<{ code: string; at: number }>({ code: '', at: 0 });
@@ -99,13 +82,10 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
             return;
           }
           lastScanRef.current = { code: clean, at: now };
-          playBeep();
-          try {
-            if (navigator.vibrate) navigator.vibrate(50);
-          } catch {
-            // ignore
-          }
           onDetectedRef.current(clean);
+          if (!continuousRef.current) {
+            onCloseRef.current();
+          }
         },
         () => {
           // ignore per-frame miss
@@ -178,7 +158,20 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
           <Camera className="w-4 h-4 text-indigo-400" />
           <span>Kamera Barcode &amp; QR • {mejaLabel}</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setContinuousMode((prev) => !prev)}
+            title="Mode Beruntun menjaga kamera tetap terbuka setelah scan"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+              continuousMode
+                ? 'bg-emerald-600 text-white'
+                : 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
+            }`}
+          >
+            <Repeat className="w-3.5 h-3.5" />
+            <span>{continuousMode ? 'Beruntun ON' : '1x Scan'}</span>
+          </button>
           {torchSupported && (
             <button
               type="button"
@@ -218,8 +211,26 @@ export const CameraBarcodeScanner: React.FC<CameraBarcodeScannerProps> = ({
             id={regionId}
             className="w-full max-w-md mx-auto min-h-[240px] rounded-xl overflow-hidden bg-zinc-900"
           />
+          {lastFeedback && (
+            <div
+              className={`mt-2.5 max-w-md mx-auto px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2 border ${
+                lastFeedback.ok
+                  ? 'bg-emerald-950/70 text-emerald-200 border-emerald-700/60'
+                  : 'bg-rose-950/70 text-rose-200 border-rose-700/60'
+              }`}
+            >
+              {lastFeedback.ok ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+              )}
+              <span className="truncate">{lastFeedback.text}</span>
+            </div>
+          )}
           <p className="text-[11px] text-zinc-400 text-center mt-2">
-            Arahkan garis barcode resi (Code-128 / 1D) atau QR ke kotak bidik di atas. Otomatis tersimpan saat terbaca.
+            {continuousMode
+              ? 'Mode Beruntun aktif: kamera tetap menyala untuk paket berikutnya (jeda anti-dobel 1,8 detik).'
+              : 'Mode 1x Scan aktif: kamera otomatis tertutup setelah 1 resi terbaca.'}
           </p>
         </div>
       )}
