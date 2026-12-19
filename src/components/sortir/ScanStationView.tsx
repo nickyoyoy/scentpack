@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { getWibDateIso, type SortirState } from '../../services/sortirStorage';
 import { performCancelScan, performScan } from '../../services/sortirActions';
-import { triggerScanFeedback } from '../../utils/scanFeedback';
+import { triggerScanFeedback, unlockScanAudio } from '../../utils/scanFeedback';
 import { CameraBarcodeScanner } from './CameraBarcodeScanner';
 
 const MEJA_STORAGE_KEY = 'scentpack_last_meja_v1';
@@ -89,6 +89,7 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
   }, [todayScans]);
 
   const handleToggleAuto = () => {
+    unlockScanAudio();
     if (!isAutoMode) {
       const m = parseInt(mejaInput.trim(), 10);
       if (![1, 2, 3, 4].includes(m)) {
@@ -116,6 +117,7 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
   };
 
   const handleToggleSound = () => {
+    unlockScanAudio();
     setSoundEnabled((prev) => {
       const next = !prev;
       try {
@@ -129,6 +131,7 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
 
   const handleScanSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    unlockScanAudio();
     if (busy || !resiInput.trim()) return;
     const pos = parseInt(mejaInput.trim(), 10);
     if (![1, 2, 3, 4].includes(pos)) {
@@ -341,7 +344,10 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setCameraOpen((v) => !v)}
+                onClick={() => {
+                  unlockScanAudio();
+                  setCameraOpen((v) => !v);
+                }}
                 className={`flex-1 px-3 h-12 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer select-none shadow-xs flex items-center justify-center gap-1.5 ${
                   cameraOpen
                     ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
