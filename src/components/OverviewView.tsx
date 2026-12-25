@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   BarChart3, 
   TrendingUp,
@@ -74,6 +74,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const peakFill = isDark ? '#f59e0b' : '#d97706';
   const barMutedFill = isDark ? '#3f3f46' : '#e4e4e7';
   const [chartMode, setChartMode] = useState<ChartMode>('area');
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const mInfo = getMonthInfo(period.month);
   const isNovOrLater = isNov2026OrLater(period);
 
@@ -90,6 +102,30 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   // Sort Staff
   const sortedStaff = [...staffData].sort((a, b) => b.total - a.total);
+
+  // Ticks ringkas di layar mobile supaya tanggal 1-31 tidak bertumpuk
+  const xAxisTicks = useMemo(() => {
+    if (!isMobile) return undefined;
+    const base = [1, 5, 10, 15, 20, 25, daysInMonth];
+    return Array.from(new Set(base.filter((d) => d <= daysInMonth))).map((d) => `${d}`);
+  }, [isMobile, daysInMonth]);
+
+  const chartMargin = useMemo(
+    () => ({ top: 18, right: isMobile ? 10 : 12, left: isMobile ? -18 : -12, bottom: 0 }),
+    [isMobile]
+  );
+
+  const avgLineLabel = useMemo(
+    () => ({
+      value: isMobile ? `Avg ${avgVolume.toLocaleString('id-ID')}` : `Avg: ${avgVolume.toLocaleString('id-ID')} pkt`,
+      position: 'insideTopRight' as const,
+      dy: -16,
+      fill: tickFill,
+      fontSize: 10,
+      fontFamily: 'monospace',
+    }),
+    [isMobile, avgVolume, tickFill]
+  );
 
   // Format data untuk Recharts
   const chartData = useMemo(() => {
@@ -173,69 +209,72 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <div className="space-y-6">
       
       {/* 1. Main Trend Chart: Recharts Professional Area / Bar / Combo */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-5 shadow-2xs transition-colors">
+      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800 p-3.5 sm:p-5 shadow-2xs transition-colors overflow-hidden">
         
         {/* Header Grafik */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800 gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400">
+            <div className="flex items-start sm:items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400 shrink-0 mt-0.5 sm:mt-0">
                 <TrendingUp className="w-4 h-4" />
               </div>
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+              <h2 className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-50 leading-snug">
                 Tren Volume Pengiriman Harian (1 – {daysInMonth} {mInfo.name} {period.year})
               </h2>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-              Kurva fluktuasi harian 18 ekspedisi. Garis putus-putus menunjukkan baseline rata-rata ({avgVolume} pkt/hari).
+              Kurva fluktuasi harian 18 ekspedisi. Garis putus-putus menunjukkan baseline rata-rata ({avgVolume.toLocaleString('id-ID')} pkt/hari).
             </p>
           </div>
           
           {/* Chart Controls & Mode Switcher */}
-          <div className="flex items-center flex-wrap gap-2">
+          <div className="flex items-center flex-wrap gap-2 w-full sm:w-auto">
             
             {/* View Switcher: Area vs Bar vs Combo */}
-            <div className="flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg text-xs">
+            <div className="grid grid-cols-3 sm:flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-lg text-xs w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setChartMode('area')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   chartMode === 'area'
                     ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 shadow-2xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
                 title="Tampilan Kurva Area & Garis"
               >
-                <TrendingUp className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
-                <span>Area & Tren</span>
+                <TrendingUp className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0" />
+                <span className="sm:hidden">Area</span>
+                <span className="hidden sm:inline">Area &amp; Tren</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setChartMode('bar')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   chartMode === 'bar'
                     ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 shadow-2xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
                 title="Tampilan Grafik Batang Harian"
               >
-                <BarChart3 className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
-                <span>Batang (Bar)</span>
+                <BarChart3 className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0" />
+                <span className="sm:hidden">Batang</span>
+                <span className="hidden sm:inline">Batang (Bar)</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setChartMode('combo')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   chartMode === 'combo'
                     ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 shadow-2xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
                 title="Tampilan Kombinasi Batang + Kurva"
               >
-                <Layers className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" />
-                <span>Kombinasi</span>
+                <Layers className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0" />
+                <span className="sm:hidden">Kombo</span>
+                <span className="hidden sm:inline">Kombinasi</span>
               </button>
             </div>
 
@@ -270,9 +309,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
           <div className="bg-zinc-50/70 dark:bg-zinc-800/50 p-2.5 rounded-lg border border-zinc-200/60 dark:border-zinc-800">
             <span className="text-[10px] text-zinc-400 dark:text-zinc-500 block font-medium">HARI PUNCAK (PEAK)</span>
-            <span className="font-mono font-semibold text-amber-700 dark:text-amber-400 text-sm tabular-nums">
-              {maxInTotals > 0 ? `${peakDayIdx + 1} ${mInfo.short} (${maxInTotals.toLocaleString('id-ID')} pkt)` : '-'}
-            </span>
+            {maxInTotals > 0 ? (
+              <span className="font-mono font-semibold text-amber-700 dark:text-amber-400 text-sm tabular-nums leading-snug block">
+                <span className="whitespace-nowrap">{peakDayIdx + 1} {mInfo.short}</span>{' '}
+                <span className="text-xs font-medium text-amber-600/90 dark:text-amber-400/90 whitespace-nowrap">
+                  ({maxInTotals.toLocaleString('id-ID')} pkt)
+                </span>
+              </span>
+            ) : (
+              <span className="font-mono font-semibold text-amber-700 dark:text-amber-400 text-sm">-</span>
+            )}
           </div>
           <div className="bg-zinc-50/70 dark:bg-zinc-800/50 p-2.5 rounded-lg border border-zinc-200/60 dark:border-zinc-800">
             <span className="text-[10px] text-zinc-400 dark:text-zinc-500 block font-medium">HARI AKTIF PENGIRIMAN</span>
@@ -283,10 +329,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Recharts Canvas */}
-        <div className="w-full h-72 pt-3">
+        <div className="w-full h-64 sm:h-72 pt-3">
           <ResponsiveContainer width="100%" height="100%">
             {chartMode === 'area' ? (
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+              <AreaChart data={chartData} margin={chartMargin}>
                 <defs>
                   <linearGradient id="blueAreaGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={primaryStroke} stopOpacity={0.25} />
@@ -298,13 +344,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   dataKey="label" 
                   tickLine={false} 
                   axisLine={{ stroke: axisStroke }}
-                  tick={{ fill: tickFill, fontSize: 11, fontFamily: 'monospace' }}
-                  interval={0}
+                  tick={{ fill: tickFill, fontSize: isMobile ? 10 : 11, fontFamily: 'monospace' }}
+                  ticks={xAxisTicks}
+                  interval={isMobile ? 'preserveStartEnd' : 0}
                 />
                 <YAxis 
                   tickLine={false} 
                   axisLine={false}
-                  tick={{ fill: tickFill, fontSize: 11, fontFamily: 'monospace' }}
+                  tick={{ fill: tickFill, fontSize: isMobile ? 10 : 11, fontFamily: 'monospace' }}
                   tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
                 />
                 <Tooltip content={<CustomChartTooltip />} />
@@ -313,7 +360,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     y={avgVolume} 
                     stroke={tickFill} 
                     strokeDasharray="4 4" 
-                    label={{ value: `Avg: ${avgVolume}`, position: 'right', fill: tickFill, fontSize: 10 }} 
+                    label={avgLineLabel} 
                   />
                 )}
                 <Area 
@@ -327,19 +374,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 />
               </AreaChart>
             ) : chartMode === 'bar' ? (
-              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+              <BarChart data={chartData} margin={chartMargin}>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis 
                   dataKey="label" 
                   tickLine={false} 
                   axisLine={{ stroke: axisStroke }}
-                  tick={{ fill: tickFill, fontSize: 11, fontFamily: 'monospace' }}
-                  interval={0}
+                  tick={{ fill: tickFill, fontSize: isMobile ? 10 : 11, fontFamily: 'monospace' }}
+                  ticks={xAxisTicks}
+                  interval={isMobile ? 'preserveStartEnd' : 0}
                 />
                 <YAxis 
                   tickLine={false} 
                   axisLine={false}
-                  tick={{ fill: tickFill, fontSize: 11, fontFamily: 'monospace' }}
+                  tick={{ fill: tickFill, fontSize: isMobile ? 10 : 11, fontFamily: 'monospace' }}
                   tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
                 />
                 <Tooltip content={<CustomChartTooltip />} />
@@ -348,7 +396,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     y={avgVolume} 
                     stroke={tickFill} 
                     strokeDasharray="4 4" 
-                    label={{ value: `Avg: ${avgVolume}`, position: 'right', fill: tickFill, fontSize: 10 }} 
+                    label={avgLineLabel} 
                   />
                 )}
                 <Bar 
@@ -374,7 +422,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 />
               </BarChart>
             ) : (
-              <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+              <ComposedChart data={chartData} margin={chartMargin}>
                 <defs>
                   <linearGradient id="blueComboGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={primaryStroke} stopOpacity={0.18} />
@@ -386,13 +434,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   dataKey="label" 
                   tickLine={false} 
                   axisLine={{ stroke: axisStroke }}
-                  tick={{ fill: tickFill, fontSize: 11, fontFamily: 'monospace' }}
-                  interval={0}
+                  tick={{ fill: tickFill, fontSize: isMobile ? 10 : 11, fontFamily: 'monospace' }}
+                  ticks={xAxisTicks}
+                  interval={isMobile ? 'preserveStartEnd' : 0}
                 />
                 <YAxis 
                   tickLine={false} 
                   axisLine={false}
-                  tick={{ fill: tickFill, fontSize: 11, fontFamily: 'monospace' }}
+                  tick={{ fill: tickFill, fontSize: isMobile ? 10 : 11, fontFamily: 'monospace' }}
                   tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
                 />
                 <Tooltip content={<CustomChartTooltip />} />
@@ -401,7 +450,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     y={avgVolume} 
                     stroke={tickFill} 
                     strokeDasharray="4 4" 
-                    label={{ value: `Avg: ${avgVolume}`, position: 'right', fill: tickFill, fontSize: 10 }} 
+                    label={avgLineLabel} 
                   />
                 )}
                 <Bar 
@@ -425,8 +474,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Caption footer */}
-        <div className="flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500 pt-3 border-t border-zinc-100 dark:border-zinc-800 mt-2">
-          <span>Arahkan kursor ke titik grafik untuk rincian tanggal spesifik</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-zinc-400 dark:text-zinc-500 pt-3 border-t border-zinc-100 dark:border-zinc-800 mt-2">
+          <span>
+            <span className="sm:hidden">Ketuk grafik untuk rincian tanggal</span>
+            <span className="hidden sm:inline">Arahkan kursor ke titik grafik untuk rincian tanggal spesifik</span>
+          </span>
           <span className="font-mono text-zinc-500 dark:text-zinc-400">Periode: 1 – {daysInMonth} {mInfo.name} {period.year}</span>
         </div>
 
