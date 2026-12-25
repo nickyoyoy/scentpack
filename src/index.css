@@ -26,6 +26,27 @@ html.dark {
   font-variant-numeric: tabular-nums;
 }
 
+/* Remove harsh browser focus/tap outline box on Recharts SVGs */
+.recharts-wrapper,
+.recharts-wrapper *,
+.recharts-surface {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.recharts-wrapper:focus,
+.recharts-wrapper:focus-visible,
+.recharts-wrapper svg:focus,
+.recharts-wrapper svg:focus-visible,
+.recharts-surface:focus,
+.recharts-surface:focus-visible,
+.recharts-wrapper g:focus,
+.recharts-wrapper g:focus-visible,
+.recharts-wrapper path:focus,
+.recharts-wrapper path:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
