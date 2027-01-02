@@ -17,7 +17,6 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
   onNotify,
 }) => {
   const todayIso = getWibDateIso(0);
-  const yesterdayIso = getWibDateIso(1);
 
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState<string>(todayIso);
@@ -25,17 +24,6 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'active' | 'cancelled'>('ALL');
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [page, setPage] = useState(1);
-
-  const dateCounts = useMemo(() => {
-    let today = 0;
-    let yesterday = 0;
-    for (const t of state.transactions) {
-      const d = resolveTxWibDate(t);
-      if (d === todayIso) today += 1;
-      else if (d === yesterdayIso) yesterday += 1;
-    }
-    return { today, yesterday, all: state.transactions.length };
-  }, [state.transactions, todayIso, yesterdayIso]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -129,96 +117,56 @@ export const HistoryScanView: React.FC<HistoryScanViewProps> = ({
         </button>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200/80 dark:border-zinc-800 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-100 dark:border-zinc-800">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setDateFilter(todayIso)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                dateFilter === todayIso
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-              }`}
-            >
-              Hari Ini ({dateCounts.today.toLocaleString('id-ID')})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDateFilter(yesterdayIso)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                dateFilter === yesterdayIso
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-              }`}
-            >
-              Kemarin ({dateCounts.yesterday.toLocaleString('id-ID')})
-            </button>
-            <button
-              type="button"
-              onClick={() => setDateFilter('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                dateFilter === 'ALL'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-              }`}
-            >
-              Semua Tanggal ({dateCounts.all.toLocaleString('id-ID')})
-            </button>
-          </div>
-          <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Pilih Tanggal:</span>
-            <input
-              type="date"
-              value={dateFilter === 'ALL' ? '' : dateFilter}
-              onChange={(e) => setDateFilter(e.target.value || 'ALL')}
-              className="px-2.5 py-1 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
-            />
-          </label>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200/80 dark:border-zinc-800">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nomor resi, meja, atau nama staff..."
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+          />
         </div>
-
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nomor resi, meja, atau nama staff..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-            />
-          </div>
-          <select
-            value={filterExp}
-            onChange={(e) => setFilterExp(e.target.value)}
-            className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-          >
-            <option value="ALL">Semua Ekspedisi</option>
-            {state.expedisi.map((e) => (
-              <option key={e.id} value={e.name}>
-                {e.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value as 'ALL' | 'active' | 'cancelled')}
-            className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-          >
-            <option value="ALL">Semua Status</option>
-            <option value="active">Aktif</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <select
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value as 'desc' | 'asc')}
-            className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-          >
-            <option value="desc">Terbaru</option>
-            <option value="asc">Terlama</option>
-          </select>
-        </div>
+        <select
+          value={filterExp}
+          onChange={(e) => setFilterExp(e.target.value)}
+          className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+        >
+          <option value="ALL">Semua Ekspedisi</option>
+          {state.expedisi.map((e) => (
+            <option key={e.id} value={e.name}>
+              {e.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value as 'ALL' | 'active' | 'cancelled')}
+          className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+        >
+          <option value="ALL">Semua Status</option>
+          <option value="active">Aktif</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value as 'desc' | 'asc')}
+          className="px-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+        >
+          <option value="desc">Terbaru</option>
+          <option value="asc">Terlama</option>
+        </select>
+        <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 shrink-0">
+          <Calendar className="w-3.5 h-3.5" />
+          <span>Pilih Tanggal:</span>
+          <input
+            type="date"
+            value={dateFilter === 'ALL' ? '' : dateFilter}
+            onChange={(e) => setDateFilter(e.target.value || 'ALL')}
+            className="px-2.5 py-1 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+          />
+        </label>
       </div>
 
       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
