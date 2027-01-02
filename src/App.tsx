@@ -49,8 +49,10 @@ import {
   clearAuthSession,
 } from './components/LoginPage';
 import {
+  getWibDateIso,
   loadLocalSortirState,
   loadSortirState,
+  resolveTxWibDate,
   subscribeToSortirCloud,
   type SortirState,
 } from './services/sortirStorage';
@@ -69,20 +71,47 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    const syncSortir = () => {
-      loadSortirState().then((loaded) => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let loading = false;
+    let pending = false;
+
+    const runLoad = async () => {
+      if (cancelled || loading) {
+        pending = true;
+        return;
+      }
+      loading = true;
+      try {
+        const loaded = await loadSortirState();
         if (!cancelled) setSortirState(loaded);
-      });
+      } finally {
+        loading = false;
+        if (pending && !cancelled) {
+          pending = false;
+          timer = setTimeout(() => {
+            void runLoad();
+          }, 800);
+        }
+      }
     };
-    syncSortir();
-    const unsubscribe = subscribeToSortirCloud(syncSortir);
+
+    const scheduleReload = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void runLoad();
+      }, 1200);
+    };
+
+    void runLoad();
+    const unsubscribe = subscribeToSortirCloud(scheduleReload);
     return () => {
       cancelled = true;
+      if (timer) clearTimeout(timer);
       unsubscribe();
     };
   }, []);
 
-  // Selected Period (Bulan & Tahun Dinamis, default: Oktober 2026)
+  // Selected Period (Bulan & Tahun Dinamis, default bulan WIB aktif)
   const [selectedPeriod, setSelectedPeriod] = useState<MonthPeriod>(() => {
     try {
       const saved = localStorage.getItem('logistiq_selected_period');
@@ -90,7 +119,11 @@ export const App: React.FC = () => {
     } catch {
       // fallback
     }
-    return { year: 2026, month: 10 };
+    const todayWib = getWibDateIso();
+    return {
+      year: parseInt(todayWib.slice(0, 4), 10) || 2027,
+      month: parseInt(todayWib.slice(5, 7), 10) || 1,
+    };
   });
 
   // Multi-Period Storage: Record<"YYYY-MM", DailyRecord>
@@ -294,8 +327,10 @@ export const App: React.FC = () => {
     });
 
     for (const tx of sortirState.transactions) {
-      if (tx.status !== 'active' || !tx.wib_date.startsWith(periodKey)) continue;
-      const dayIdx = parseInt(tx.wib_date.slice(8, 10), 10) - 1;
+      if (tx.status !== 'active') continue;
+      const wibDate = resolveTxWibDate(tx);
+      if (!wibDate.startsWith(periodKey)) continue;
+      const dayIdx = parseInt(wibDate.slice(8, 10), 10) - 1;
       if (dayIdx < 0 || dayIdx >= daysInMonth) continue;
       const expUpper = tx.expedisi_name.trim().toUpperCase();
       const matched =
@@ -327,8 +362,10 @@ export const App: React.FC = () => {
 
     const rrCounter = new Map<string, number>();
     for (const tx of sortirState.transactions) {
-      if (tx.status !== 'active' || !tx.wib_date.startsWith(periodKey)) continue;
-      const dayIdx = parseInt(tx.wib_date.slice(8, 10), 10) - 1;
+      if (tx.status !== 'active') continue;
+      const wibDate = resolveTxWibDate(tx);
+      if (!wibDate.startsWith(periodKey)) continue;
+      const dayIdx = parseInt(wibDate.slice(8, 10), 10) - 1;
       if (dayIdx < 0 || dayIdx >= daysInMonth) continue;
       const names = tx.staff_name
         .split(',')
@@ -349,12 +386,22 @@ export const App: React.FC = () => {
     return res;
   }, [multiStaff, periodKey, daysInMonth, activeStaffList, sortirState.transactions]);
 
-  // List of all available periods saved or standard default
+  // List of all available periods saved, live scan months, or standard default
   const availablePeriods = useMemo<MonthPeriod[]>(() => {
+    const currentMonthKey = getWibDateIso().slice(0, 7);
+    const txMonthKeys = new Set<string>();
+    for (const tx of sortirState.transactions) {
+      if (tx.status === 'active') {
+        txMonthKeys.add(resolveTxWibDate(tx).slice(0, 7));
+      }
+    }
+
     const setKeys = new Set<string>([
       '2026-10',
       '2026-11',
       '2026-12',
+      currentMonthKey,
+      ...txMonthKeys,
       ...registeredPeriods,
       ...Object.keys(multiExpedition),
       ...Object.keys(multiStaff),
@@ -372,7 +419,7 @@ export const App: React.FC = () => {
     });
 
     return list.sort((a, b) => a.year !== b.year ? a.year - b.year : a.month - b.month);
-  }, [registeredPeriods, multiExpedition, multiStaff, periodKey]);
+  }, [registeredPeriods, multiExpedition, multiStaff, periodKey, sortirState.transactions]);
 
   // 1. Calculate daily totals for current month
   const dailyTotals = useMemo(() => {

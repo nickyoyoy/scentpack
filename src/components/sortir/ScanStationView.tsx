@@ -15,7 +15,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { getWibDateIso, type SortirState } from '../../services/sortirStorage';
+import { getWibDateIso, resolveTxWibDate, type SortirState } from '../../services/sortirStorage';
 import { performCancelScan, performScan } from '../../services/sortirActions';
 import { triggerScanFeedback, unlockScanAudio } from '../../utils/scanFeedback';
 import { CameraBarcodeScanner } from './CameraBarcodeScanner';
@@ -76,7 +76,7 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
   const todayIso = getWibDateIso();
 
   const todayScans = useMemo(
-    () => state.transactions.filter((t) => t.status === 'active' && t.wib_date === todayIso),
+    () => state.transactions.filter((t) => t.status === 'active' && resolveTxWibDate(t) === todayIso),
     [state.transactions, todayIso],
   );
 
@@ -213,13 +213,13 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
 
   const handleDownloadReport = () => {
     const header = ['#', 'Nomor Resi', 'Nomor Meja', 'Staff', 'Ekspedisi', 'Tanggal WIB'];
-    const rows = state.transactions.map((t, idx) => [
+    const rows = todayScans.map((t, idx) => [
       idx + 1,
       t.resi,
       t.meja_code,
       t.staff_name,
       t.expedisi_name,
-      t.wib_date,
+      resolveTxWibDate(t),
     ]);
     const csv = [header, ...rows]
       .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
@@ -479,9 +479,14 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
         <section className="bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-zinc-200 dark:border-zinc-800 flex flex-col min-h-[420px] overflow-hidden">
           <div className="p-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 flex justify-between items-center">
             <div>
-              <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider block mb-0.5">
-                Sudah Di scan
-              </span>
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                  Sudah Di scan
+                </span>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">
+                  Shift {todayIso}
+                </span>
+              </div>
               <div className="flex items-baseline gap-2">
                 <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 font-mono tabular-nums">
                   {todayScans.length}
@@ -510,22 +515,30 @@ export const ScanStationView: React.FC<ScanStationViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800 text-sm">
-                {state.transactions.slice(0, 50).map((tx, idx) => (
-                  <tr key={tx.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                    <td className="px-4 py-2.5 text-center font-mono text-xs text-zinc-400">
-                      {idx + 1}
-                    </td>
-                    <td className="px-4 py-2.5 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                      {tx.resi}
-                    </td>
-                    <td className="px-4 py-2.5 text-center text-zinc-600 dark:text-zinc-400">
-                      {tx.meja_code}
-                    </td>
-                    <td className="px-4 py-2.5 font-medium text-indigo-600 dark:text-indigo-400">
-                      {tx.expedisi_name}
+                {todayScans.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-10 text-center text-xs text-zinc-400 dark:text-zinc-500">
+                      Belum ada paket di-scan untuk shift hari ini ({todayIso}). Data hari sebelumnya tetap tersimpan aman di History Scan.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  todayScans.slice(0, 100).map((tx, idx) => (
+                    <tr key={tx.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                      <td className="px-4 py-2.5 text-center font-mono text-xs text-zinc-400">
+                        {todayScans.length - idx}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                        {tx.resi}
+                      </td>
+                      <td className="px-4 py-2.5 text-center text-zinc-600 dark:text-zinc-400">
+                        {tx.meja_code}
+                      </td>
+                      <td className="px-4 py-2.5 font-medium text-indigo-600 dark:text-indigo-400">
+                        {tx.expedisi_name}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

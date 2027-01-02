@@ -68,8 +68,24 @@ export interface SortirState {
   lastClosureSignature: string | null;
 }
 
-export function getWibDateIso(): string {
-  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+export function getWibDateIso(daysAgo = 0): string {
+  return new Date(Date.now() - daysAgo * 86_400_000 + 7 * 3600 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+export function resolveTxWibDate(tx: { wib_date?: string | null; scanned_at?: string | null }): string {
+  const raw = typeof tx.wib_date === 'string' ? tx.wib_date.trim() : '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    return raw.slice(0, 10);
+  }
+  if (typeof tx.scanned_at === 'string' && tx.scanned_at.trim()) {
+    const parsed = Date.parse(tx.scanned_at);
+    if (!Number.isNaN(parsed)) {
+      return new Date(parsed + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+  }
+  return getWibDateIso();
 }
 
 export function getWibTimeLabel(): string {
@@ -145,6 +161,44 @@ export function loadLocalSortirState(): SortirState {
   return initial;
 }
 
+const TX_PAGE_SIZE = 1000;
+const TX_MAX_PAGES = 50;
+
+async function fetchAllSortirTransactions(): Promise<{
+  data: SortirTransaction[];
+  error: unknown;
+}> {
+  if (!supabase) return { data: [], error: null };
+
+  const collected: SortirTransaction[] = [];
+  for (let page = 0; page < TX_MAX_PAGES; page += 1) {
+    const from = page * TX_PAGE_SIZE;
+    const to = from + TX_PAGE_SIZE - 1;
+    const { data, error } = await supabase
+      .from('sortir_transactions')
+      .select('*')
+      .in('status', ['active', 'cancelled'])
+      .order('id', { ascending: false })
+      .range(from, to);
+
+    if (error) {
+      if (page === 0) return { data: [], error };
+      break;
+    }
+
+    const batch = (data ?? []) as SortirTransaction[];
+    for (const row of batch) {
+      collected.push({
+        ...row,
+        wib_date: resolveTxWibDate(row),
+      });
+    }
+    if (batch.length < TX_PAGE_SIZE) break;
+  }
+
+  return { data: collected, error: null };
+}
+
 export async function loadSortirState(): Promise<SortirState> {
   if (!isSupabaseConfigured || !supabase) {
     return loadLocalSortirState();
@@ -158,12 +212,7 @@ export async function loadSortirState(): Promise<SortirState> {
         .select('*')
         .order('pos_index', { ascending: true })
         .order('row_index', { ascending: true }),
-      supabase
-        .from('sortir_transactions')
-        .select('*')
-        .in('status', ['active', 'cancelled'])
-        .order('id', { ascending: false })
-        .limit(2000),
+      fetchAllSortirTransactions(),
       supabase.from('sortir_monitoring').select('*'),
       supabase
         .from('sortir_closures')

@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
-import { RefreshCw, FileSpreadsheet } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { RefreshCw, FileSpreadsheet, Calendar } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { getStaffForMeja, type SortirState } from '../../services/sortirStorage';
+import { getStaffForMeja, getWibDateIso, resolveTxWibDate, type SortirState } from '../../services/sortirStorage';
 
 export interface LaporanPackingViewProps {
   state: SortirState;
@@ -14,8 +14,14 @@ export const LaporanPackingView: React.FC<LaporanPackingViewProps> = ({
   onRefresh,
   onNotify,
 }) => {
+  const todayIso = getWibDateIso(0);
+  const yesterdayIso = getWibDateIso(1);
+  const [dateFilter, setDateFilter] = useState<string>(todayIso);
+
   const report = useMemo(() => {
-    const active = state.transactions.filter((t) => t.status === 'active');
+    const active = state.transactions.filter(
+      (t) => t.status === 'active' && (dateFilter === 'ALL' || resolveTxWibDate(t) === dateFilter),
+    );
     const totalPacking = active.length;
 
     let sampleJnt = 0;
@@ -59,12 +65,13 @@ export const LaporanPackingView: React.FC<LaporanPackingViewProps> = ({
       privilegeCards,
       posReports,
     };
-  }, [state.transactions, state.mejaSlots]);
+  }, [state.transactions, state.mejaSlots, dateFilter]);
 
   const handleExportExcel = () => {
     const wb = XLSX.utils.book_new();
+    const periodLabel = dateFilter === 'ALL' ? 'Semua Tanggal' : dateFilter;
     const summaryRows = [
-      ['Laporan Packing & Kinerja Meja', ''],
+      ['Laporan Packing & Kinerja Meja', periodLabel],
       ['Pesanan Selesai', report.totalPacking],
       ['Total Sample', report.totalSample],
       ['Sample JNT (113)', report.sampleJnt],
@@ -86,7 +93,8 @@ export const LaporanPackingView: React.FC<LaporanPackingViewProps> = ({
 
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), 'Ringkasan');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mejaRows), 'Kinerja Meja');
-    XLSX.writeFile(wb, `Laporan_Packing_ScentPack_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const fileDate = dateFilter === 'ALL' ? `Semua_${todayIso}` : dateFilter;
+    XLSX.writeFile(wb, `Laporan_Packing_ScentPack_${fileDate}.xlsx`);
     onNotify('Laporan Excel berhasil diunduh.');
   };
 
@@ -125,6 +133,56 @@ export const LaporanPackingView: React.FC<LaporanPackingViewProps> = ({
             <span>Export Excel</span>
           </button>
         </div>
+      </div>
+
+      {/* Filter Tanggal Laporan */}
+      <div className="bg-white dark:bg-zinc-900 p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setDateFilter(todayIso)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              dateFilter === todayIso
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+            }`}
+          >
+            Hari Ini ({todayIso})
+          </button>
+          <button
+            type="button"
+            onClick={() => setDateFilter(yesterdayIso)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              dateFilter === yesterdayIso
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+            }`}
+          >
+            Kemarin ({yesterdayIso})
+          </button>
+          <button
+            type="button"
+            onClick={() => setDateFilter('ALL')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              dateFilter === 'ALL'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+            }`}
+          >
+            Semua Tanggal
+          </button>
+        </div>
+
+        <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+          <Calendar className="w-3.5 h-3.5" />
+          <span>Pilih Tanggal:</span>
+          <input
+            type="date"
+            value={dateFilter === 'ALL' ? '' : dateFilter}
+            onChange={(e) => setDateFilter(e.target.value || 'ALL')}
+            className="px-2.5 py-1 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+          />
+        </label>
       </div>
 
       {/* 5 Summary KPI Cards (matching gudang-sortir) */}
